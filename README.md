@@ -4,7 +4,7 @@
 
 [点击下载颜文字桌宠(.exe)](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-windows/emojipet.exe)
 
-[点击下载颜文字桌宠(.exe)](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-android/emojipet.apk)
+[点击下载颜文字桌宠(.apk)](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-android/emojipet.apk)
 
 一个基于 Python + PyQt6 WebEngine + HTML5 Canvas 打造的现代化、高互动性、全透明颜文字桌面宠物。
 
