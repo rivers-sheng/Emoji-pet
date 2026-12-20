@@ -7,6 +7,7 @@
 
 **[下载windows安装版](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-windows/emojipet.exe)**
 
+**[下载windows简洁版](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-Simplifiedversion/EmojiPet.exe)**
 
 一个基于 **HTML5 Canvas + PyQt6 WebEngine** 的跨平台颜文字桌宠。
 
