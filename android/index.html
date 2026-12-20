@@ -2,22 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
-<link rel="icon" type="image/png" href="assets/icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Emoji Pet</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;touch-action:none;background:linear-gradient(135deg,#141e30 0%,#243b55 100%)}
 canvas{display:block;width:100%;height:100%}
-#control-dock{position:absolute;right:18px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:500}
-.dock-btn{width:48px;height:48px;border-radius:50%;background:rgba(40,40,50,.9);color:#fff;display:flex;justify-content:center;align-items:center;font-size:21px;cursor:pointer;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.dock-btn:active{transform:scale(.92)}
+#dock{position:absolute;right:18px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:500}
+.dbtn{width:48px;height:48px;border-radius:50%;background:rgba(40,40,50,.92);color:#fff;display:flex;justify-content:center;align-items:center;font-size:21px;cursor:pointer;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.dbtn:active{transform:scale(.92)}
 .panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#1e1e24;color:#f0f0f0;border:1px solid #3a3a48;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.8);display:none;z-index:1000;max-height:86vh;overflow:hidden;flex-direction:column;width:92%;max-width:620px}
 .panel.open{display:flex}
 .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #3a3a48;background:#191920;font-weight:600}
 .pc{width:30px;height:30px;border-radius:8px;border:none;background:#33333f;color:#ccc;cursor:pointer}
 .tabs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid #3a3a48;background:#191920;flex-wrap:wrap}
-.tab{flex:1;min-width:90px;padding:10px 6px;background:transparent;border:none;color:#888;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
+.tab{flex:1;min-width:88px;padding:10px 6px;background:transparent;border:none;color:#888;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
 .tab.active{color:#fff;border-bottom-color:#00d2d3}
 .pb{padding:16px 18px 20px;overflow-y:auto;flex:1}
 .pane{display:none}.pane.active{display:block}
@@ -32,376 +32,116 @@ canvas{display:block;width:100%;height:100%}
 .cbtn{aspect-ratio:1;border-radius:4px;cursor:pointer;border:2px solid transparent}
 .cbtn.active{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
 .bg{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.btn{flex:1;min-width:90px;padding:9px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px}
+.btn{flex:1;min-width:88px;padding:9px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px}
 .b1{background:#fff;color:#000}
 .b2{background:#33333f;color:#ccc}
 .b3{background:#a83232;color:#fff}
 #toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:7px 14px;border-radius:18px;font-size:12px;z-index:9999;display:none}
 #footer{position:absolute;bottom:5px;left:0;width:100%;text-align:center;font-size:10px;color:rgba(180,180,180,.35);pointer-events:none}
+.rule-card{background:#25252f;border:1px solid #3a3a48;border-radius:10px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.row select,.row input{background:#2a2a35;color:#fff;border:1px solid #444;padding:4px 6px;border-radius:5px;font-size:12px}
+.console-log{background:#14141a;border:1px solid #33333f;border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:12px;color:#b8b8c8;white-space:pre-wrap;max-height:45vh;overflow:auto}
+@media(max-width:640px){.panel{top:auto;bottom:0;left:0;transform:none;width:100%;max-width:100%;max-height:82vh;border-radius:18px 18px 0 0}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="control-dock">
-  <div class="dock-btn" id="feed">🍖</div>
-  <div class="dock-btn" id="lang">EN</div>
-  <div class="dock-btn" id="gear">⚙️</div>
+<div id="dock">
+  <div class="dbtn" id="b-feed">🍖</div>
+  <div class="dbtn" id="b-lang">EN</div>
+  <div class="dbtn" id="b-gear">⚙️</div>
 </div>
-
 <div class="panel" id="settings">
-  <div class="ph"><span id="ptitle">桌宠控制中心</span><button class="pc" id="pclose">✕</button></div>
+  <div class="ph"><span id="t-title">桌宠控制中心</span><button class="pc" id="b-close">✕</button></div>
   <div class="tabs">
-    <button class="tab active" data-t="appearance">外观</button>
-    <button class="tab" data-t="bubbles">气泡与天气</button>
-    <button class="tab" data-t="backup">配置与备份</button>
-    <button class="tab" data-t="api">自定义 API</button>
+    <button class="tab active" data-tab="appearance">外观</button>
+    <button class="tab" data-tab="bubbles">气泡与天气</button>
+    <button class="tab" data-tab="rules">行为积木</button>
+    <button class="tab" data-tab="backup">配置与备份</button>
+    <button class="tab" data-tab="api">自定义 API</button>
+    <button class="tab" data-tab="console">控制台</button>
   </div>
   <div class="pb">
     <div class="pane active" id="pane-appearance"></div>
     <div class="pane" id="pane-bubbles"></div>
+    <div class="pane" id="pane-rules"></div>
     <div class="pane" id="pane-backup"></div>
     <div class="pane" id="pane-api"></div>
+    <div class="pane" id="pane-console"></div>
   </div>
 </div>
-
-<div class="panel" id="rules">
-  <div class="ph"><span id="rtitle">行为积木</span><button class="pc" id="rclose">✕</button></div>
-  <div class="pb" id="rulesbody"></div>
-</div>
-
 <div id="toast"></div>
 <div id="footer">作者: rivers晟 | 辅助制作: DeepSeek<br>This is free and unencumbered software released into the public domain. <a href="https://unlicense.org" target="_blank" style="color:inherit;text-decoration:none">Unlicense</a></div>
 
 <script>
 (function(){
 'use strict';
-var PA = window.PetApp = window.PetApp || {};
-var U = PA.utils = {
+var PA=window.PetApp=window.PetApp||{};
+var U=PA.U={
   clamp:function(v,a,b){return Math.max(a,Math.min(b,v));},
-  lerp:function(a,b,t){return a+(b-a)*t;},
   rand:function(a,b){return Math.random()*(b-a)+a;},
   uuid:function(){return 'r_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);},
   isHex:function(s){return /^#[0-9A-Fa-f]{6}$/.test(s);},
   isUrl:function(u){return /^https:\/\//i.test(u);},
   isPath:function(p){return /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+|\[\d+\])*$/.test(p);},
-  getPath:function(o,p){try{var c=o,seg=p.replace(/\[(\d+)\]/g,'.$1').split('.').filter(Boolean);for(var i=0;i<seg.length;i++){if(c==null)return undefined;c=c[seg[i]];}return c;}catch(e){return undefined;}},
+  getPath:function(o,p){try{var cur=o,segs=p.replace(/\[(\d+)\]/g,'.$1').split('.').filter(Boolean);for(var i=0;i<segs.length;i++){if(cur==null)return undefined;cur=cur[segs[i]];}return cur;}catch(e){return undefined;}},
   clone:function(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return o;}},
   fmtDT:function(ts){var d=new Date(ts),p=function(n){return String(n).padStart(2,'0');};return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());},
-  fmtTime:function(ts){var d=new Date(ts),p=function(n){return String(n).padStart(2,'0');};return p(d.getHours())+':'+p(d.getMinutes());}
+  fmtTime:function(ts){var d=new Date(ts),p=function(n){return String(n).padStart(2,'0');};return p(d.getHours())+':'+p(d.getMinutes());},
+  isQuiet:function(q){if(!q||!q.enabled)return false;var h=new Date().getHours(),s=+q.start,e=+q.end;return s<=e?(h>=s&&h<e):(h>=s||h<e);}
 };
 
-PA.EMOJI = {
-  cat:{idle:'(=^{eye}ω{eye}^=)',walk:'(=^{eye}ω{eye}^=)ﾉ',drag:'(=^{eye}ω{eye}^=)?',sleep:'(=-ω-)=zZ',happy:'(=^{eye}ω{eye}^=)♪',shocked:'(°Д°)',angry:'(=｀ω´=)',love:'(=^ ♡ ω ♡ ^=)',sad:'(=；ω；=)'},
-  dog:{idle:'▼{eye}ᴥ{eye}▼',walk:'▼{eye}ᴥ{eye}▼ﾉ',drag:'▼{eye}ᴥ{eye}▼?',sleep:'▼-ᴥ-▼=zZ',happy:'▼{eye}ᴥ{eye}▼♪',shocked:'▼OᴥO▼',angry:'▼｀ᴥ´▼',love:'▼♡ᴥ♡▼',sad:'▼；ᴥ；▼'},
-  fox:{idle:'(ᵔ{eye}ω{eye}ᵔ)',walk:'(ᵔ{eye}ω{eye}ᵔ)ﾉ',drag:'(ᵔ{eye}ω{eye}ᵔ)?',sleep:'(ᵔ-ω-ᵔ)=zZ',happy:'(ᵔ{eye}ω{eye}ᵔ)♪',shocked:'(ᵔOωOᵔ)',angry:'(ᵔ｀ω´ᵔ)',love:'(ᵔ♡ω♡ᵔ)',sad:'(ᵔ；ω；ᵔ)'}
-};
-PA.EYES = {left:'‹',right:'›',up:'ᵔ',down:'ᵕ',center:'•',blink:'-'};
-PA.emoji = function(sp,st,gaze,custom){
-  var raw = (custom&&custom[sp]&&custom[sp][st]) || ((PA.EMOJI[sp]||PA.EMOJI.cat)[st]) || PA.EMOJI.cat.idle;
-  return raw.replace(/\{eye\}/g, PA.EYES[gaze]||PA.EYES.center);
-};
+PA.EMOJI={cat:{idle:'(=^{eye}ω{eye}^=)',walk:'(=^{eye}ω{eye}^=)ﾉ',drag:'(=^{eye}ω{eye}^=)?',sleep:'(=-ω-)=zZ',happy:'(=^{eye}ω{eye}^=)♪',shocked:'(°Д°)',angry:'(=｀ω´=)',love:'(=^ ♡ ω ♡ ^=)',sad:'(=；ω；=)'},dog:{idle:'▼{eye}ᴥ{eye}▼',walk:'▼{eye}ᴥ{eye}▼ﾉ',drag:'▼{eye}ᴥ{eye}▼?',sleep:'▼-ᴥ-▼=zZ',happy:'▼{eye}ᴥ{eye}▼♪',shocked:'▼OᴥO▼',angry:'▼｀ᴥ´▼',love:'▼♡ᴥ♡▼',sad:'▼；ᴥ；▼'},fox:{idle:'(ᵔ{eye}ω{eye}ᵔ)',walk:'(ᵔ{eye}ω{eye}ᵔ)ﾉ',drag:'(ᵔ{eye}ω{eye}ᵔ)?',sleep:'(ᵔ-ω-ᵔ)=zZ',happy:'(ᵔ{eye}ω{eye}ᵔ)♪',shocked:'(ᵔOωOᵔ)',angry:'(ᵔ｀ω´ᵔ)',love:'(ᵔ♡ω♡ᵔ)',sad:'(ᵔ；ω；ᵔ)'}};
+PA.EYES={left:'‹',right:'›',up:'ᵔ',down:'ᵕ',center:'•',blink:'-'};
+PA.emoji=function(sp,st,gaze,custom){var raw=(custom&&custom[sp]&&custom[sp][st])||((PA.EMOJI[sp]||PA.EMOJI.cat)[st])||PA.EMOJI.cat.idle;return raw.replace(/\{eye\}/g,PA.EYES[gaze]||PA.EYES.center);};
 
-PA.DEF = {
-  species:'cat', personality:'warm', size:40, count:1, speed:1,
-  particles:true, bg:false, nameLabel:false,
-  color:'#2b2b2b', outline:'#ffffff', outlineWidth:6, particleColor:'#feca57',
-  bubble:{fadeIn:.3,hold:4,fadeOut:.5,offset:46,bgColor:'#1e1e24',textColor:'#fff',fontSize:13,maxWidth:180,tail:true,elastic:true},
-  weather:{enabled:true,city:'',interval:30},
-  quiet:{enabled:false,start:23,end:8},
-  apis:[]
-};
-PA.DEF_RULES = [
-  {id:'r_start',enabled:true,conds:[{type:'startup'}],acts:[{type:'speak',text:'你好呀！'}]},
-  {id:'r_feed',enabled:true,conds:[{type:'fed'}],acts:[{type:'emoji',value:'love'}]}
-];
-PA.state = {cfg:null,hunger:100,affection:0,coins:0,diag:{weather:'未获取',apis:{},rules:[]}};
+PA.DEF={species:'cat',personality:'warm',size:40,count:1,speed:1,particles:true,bg:false,nameLabel:false,color:'#2b2b2b',outline:'#ffffff',outlineWidth:6,particleColor:'#feca57',bubble:{fadeIn:.3,hold:4,fadeOut:.5,offset:46,bgColor:'#1e1e24',textColor:'#fff',fontSize:13,maxWidth:180,tail:true,elastic:true},weather:{enabled:true,city:'',interval:30},quiet:{enabled:false,start:23,end:8},apis:[]};
+PA.DEF_RULES=[{id:'r_start',enabled:true,conds:[{type:'startup'}],acts:[{type:'speak',text:'你好呀！'}]},{id:'r_feed',enabled:true,conds:[{type:'fed'}],acts:[{type:'emoji',value:'love'}]},{id:'r_time',enabled:true,conds:[{type:'interval',param:30}],acts:[{type:'speak',text:'现在是 {time}'}]}];
+PA.COND=[['startup','启动时'],['interval','每隔N分钟'],['idle','静止时'],['drag','被拖拽'],['drag_hold','拖拽超N秒'],['fed','喂食'],['click','点击'],['pet','摸头'],['collide','碰撞'],['land','落地'],['wall','撞墙'],['mouse_near','鼠标靠近'],['hunger_low','饥饿低于N'],['night','深夜'],['weather_sunny','晴'],['weather_rainy','雨'],['always','总是']];
+PA.ACT=[['emoji','显示表情'],['speak','说话'],['jump','跳动'],['shake','震动'],['particle','粒子'],['wait','等待'],['loop','循环']];
 
-PA.load = function(){
-  var s=null; try{s=JSON.parse(localStorage.getItem('emojiPetSave'));}catch(e){}
-  if(!s) s={cfg:U.clone(PA.DEF),hunger:100,affection:0,coins:0};
-  s.cfg=Object.assign({},U.clone(PA.DEF),s.cfg||{});
-  if(!s.cfg.rules||!s.cfg.rules.length) s.cfg.rules=U.clone(PA.DEF_RULES);
-  PA.state.cfg=s.cfg; PA.state.hunger=s.hunger||100; PA.state.affection=s.affection||0; PA.state.coins=s.coins||0; PA.state._raw=s;
-};
-PA.save = function(){
-  PA.state._raw.cfg=PA.state.cfg; PA.state._raw.hunger=PA.state.hunger;
-  try{localStorage.setItem('emojiPetSave',JSON.stringify(PA.state._raw));}catch(e){}
-};
-PA.toast = function(m){var e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(PA._tt);PA._tt=setTimeout(function(){e.style.display='none';},2000);};
+PA.I18N={zh:{title:'桌宠控制中心',tabAppearance:'外观',tabBubbles:'气泡与天气',tabRules:'行为积木',tabBackup:'配置与备份',tabApi:'自定义 API',tabConsole:'控制台',save:'保存',reset:'重置',export:'导出',import:'导入',delete:'删除',newRule:'新建规则',resetRule:'重置默认',weather:'天气',none:'无'},en:{title:'Pet Control Center',tabAppearance:'Appearance',tabBubbles:'Bubbles & Weather',tabRules:'Rules',tabBackup:'Config & Backup',tabApi:'Custom API',tabConsole:'Console',save:'Save',reset:'Reset',export:'Export',import:'Import',delete:'Delete',newRule:'New Rule',resetRule:'Reset Default',weather:'Weather',none:'None'}};
+PA.lang='zh';
+PA.t=function(k){return (PA.I18N[PA.lang]&&PA.I18N[PA.lang][k])||PA.I18N.zh[k]||k;};
 
-PA.saveFile = async function(name, text){
-  var blob=new Blob([text],{type:'application/json'});
-  if(window.showSaveFilePicker){
-    try{
-      var h=await window.showSaveFilePicker({suggestedName:name});
-      var w=await h.createWritable(); await w.write(blob); await w.close();
-      PA.toast('已保存到所选位置'); return;
-    }catch(e){ if(e.name==='AbortError'){return;} }
-  }
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
-  PA.toast('已下载到默认目录');
-};
-PA.chooseFile = function(){
-  return new Promise(function(res){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files[0];if(!f)return res(null);var r=new FileReader();r.onload=function(){res(String(r.result));};r.readAsText(f);};i.click();});
-};
+PA.state={cfg:null,hunger:100,affection:0,coins:0,diag:{weather:'未获取',apis:{},rules:[]}};
+PA.load=function(){var s=null;try{s=JSON.parse(localStorage.getItem('emojiPetSave'));}catch(e){}if(!s)s={cfg:U.clone(PA.DEF),hunger:100,affection:0,coins:0};s.cfg=Object.assign({},U.clone(PA.DEF),s.cfg||{});if(!s.cfg.rules||!s.cfg.rules.length)s.cfg.rules=U.clone(PA.DEF_RULES);PA.state.cfg=s.cfg;PA.state.hunger=s.hunger||100;PA.state.affection=s.affection||0;PA.state.coins=s.coins||0;PA.state._raw=s;};
+PA.save=function(){PA.state._raw.cfg=PA.state.cfg;PA.state._raw.hunger=PA.state.hunger;try{localStorage.setItem('emojiPetSave',JSON.stringify(PA.state._raw));}catch(e){}};
+PA.toast=function(m){var e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(PA._tt);PA._tt=setTimeout(function(){e.style.display='none';},2000);};
+PA.saveFile=async function(name,text){var blob=new Blob([text],{type:'application/json'});if(window.showSaveFilePicker){try{var h=await window.showSaveFilePicker({suggestedName:name});var w=await h.createWritable();await w.write(blob);await w.close();PA.toast('已保存');return;}catch(e){if(e.name==='AbortError')return;}}var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();PA.toast('已下载');};
+PA.chooseFile=function(){return new Promise(function(res){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files[0];if(!f)return res(null);var r=new FileReader();r.onload=function(){res(String(r.result));};r.readAsText(f);};i.click();});};
 
-PA.pets = {
-  list:[], parts:[], active:null, mx:0, my:0, last:performance.now(),
-  init:function(n){
-    this.list=[]; var w=innerWidth,h=innerHeight; n=U.clamp(n||1,1,3);
-    var order=['cat','dog','fox'], late=new Date().getHours()>=23||new Date().getHours()<5;
-    for(var i=0;i<n;i++){
-      this.list.push({id:i,species:n===1?PA.state.cfg.species:order[i%3],x:w/2+(i*130)-(n-1)*65,y:h-60,vx:0,vy:0,state:late?'sleep':'idle',dir:Math.random()<.5?1:-1,drag:false,ox:0,oy:0,sx:0,sy:0,dragT:0,esc:false,floor:h-60,angle:0,angvel:0,squashY:1,squashV:0,blinkT:U.rand(1,4),blink:0,yawnT:U.rand(8,20),yawn:0,shake:0,gaze:'center',actT:0,sleepT:late?0:60,idleT:0,clickN:0,lastClick:0,tempE:null,tempET:0,tempC:null,tempCT:0,hover:0});
-    }
-  },
-  main:function(){return this.list[0]||null;},
-  spawn:function(x,y,type,o){
-    o=o||{}; if(!PA.state.cfg.particles&&!o.force) return;
-    this.parts.push({x:x,y:y,vx:o.vx!==undefined?o.vx:U.rand(-70,70),vy:o.vy!==undefined?o.vy:U.rand(-130,-20),life:o.life||1,max:o.life||1,type:type||'star',size:o.size||U.rand(2,5),color:o.color||PA.state.cfg.particleColor});
-  },
-  start:function(x,y){
-    var sz=+PA.state.cfg.size||40, hw=Math.max(40,sz*1.15), hh=Math.max(26,sz*.6);
-    for(var i=this.list.length-1;i>=0;i--){
-      var p=this.list[i];
-      if(Math.abs(x-p.x)<hw&&Math.abs(y-p.y)<hh){
-        this.active=p; p.drag=true; p.state='drag'; p.ox=x-p.x; p.oy=y-p.y; p.vx=p.vy=0; p.dragT=0; p.esc=false;
-        var now=Date.now(); if(now-p.lastClick<400) p.clickN++; else p.clickN=1; p.lastClick=now;
-        if(p.clickN>=3){p.state='love';p.vy=-400;p.clickN=0;for(var j=0;j<12;j++)this.spawn(p.x,p.y,'heart');}
-        return true;
-      }
-    }
-    return false;
-  },
-  move:function(x,y){
-    this.mx=x; this.my=y; this.last=performance.now();
-    if(this.active&&this.active.drag){
-      var p=this.active;
-      p.sx=x-p.x; p.sy=y-p.y;
-      p.angvel=U.clamp(p.angvel+p.ox*.2+p.sx*.1,-20,20);
-      p.x=x-p.ox; p.y=y-p.oy;
-    }
-  },
-  end:function(){
-    if(this.active&&this.active.drag){
-      var p=this.active; p.drag=false; if(p.state==='drag')p.state='idle';
-      if(Math.abs(p.sx)>20)p.vx=p.sx*10; if(Math.abs(p.sy)>20)p.vy=p.sy*10;
-      this.active=null;
-    }
-  },
-  right:function(x,y){
-    var sz=+PA.state.cfg.size||40, hw=Math.max(40,sz*1.15), hh=Math.max(26,sz*.6);
-    for(var i=this.list.length-1;i>=0;i--){
-      var p=this.list[i];
-      if(Math.abs(x-p.x)<hw&&Math.abs(y-p.y)<hh){
-        p.state='happy'; p.vy=-500; PA.state.affection+=10;
-        for(var j=0;j<8;j++)this.spawn(p.x,p.y,'heart');
-        PA.save(); return true;
-      }
-    }
-    return false;
-  },
-  feed:function(){
-    if(PA.state.hunger>=100)return;
-    PA.state.hunger=Math.min(100,PA.state.hunger+30);
-    this.list.forEach(function(p){p.state='happy';for(var j=0;j<8;j++)PA.pets.spawn(p.x,p.y-40,'food');});
-    PA.save();
-  },
-  update:function(dt,time){
-    var c=PA.state.cfg; dt*=c.speed||1;
-    var idle=(time-this.last)>1500, floor=innerHeight-60;
-    for(var i=0;i<this.list.length;i++){
-      var p=this.list[i]; p.floor=floor;
-      for(var j=i+1;j<this.list.length;j++){
-        var q=this.list[j],dx=p.x-q.x,dy=p.y-q.y;
-        if(Math.abs(dx)<80&&Math.abs(dy)<40){p.vx+=dx>0?90:-90;q.vx+=dx>0?-90:90;if(p.state==='idle')p.state='shocked';if(q.state==='idle')q.state='shocked';}
-      }
-      if(p.drag){
-        p.dragT+=dt;
-        if(p.dragT>10&&!p.esc&&Math.random()<Math.min(.3,(p.dragT-10)*.02)*dt*60){
-          p.esc=true;p.drag=false;p.state='angry';p.vy=-200;this.active=null;
-        }
-      }
-      if(!p.drag){
-        p.vy+=1500*dt; p.y+=p.vy*dt; p.x+=p.vx*dt; p.vx*=.98; p.angvel*=.95; p.angle+=p.angvel*dt;
-        if(p.y>p.floor){
-          var imp=Math.abs(p.vy); p.y=p.floor;
-          if(imp>100){p.vy=-p.vy*.4;p.squashV=Math.min(imp*.02,1.2);}else p.vy=0;
-        }
-        if(p.x<60){p.x=60;p.vx=-p.vx*.8;} if(p.x>innerWidth-60){p.x=innerWidth-60;p.vx=-p.vx*.8;}
-        p.squashV+=(1-p.squashY)*30*dt*60; p.squashV*=.85; p.squashY=U.clamp(p.squashY+p.squashV*dt,.92,1.06);
-      }
-      if(p.tempET>0&&(p.tempET-=dt)<=0)p.tempE=null;
-      if(p.tempCT>0&&(p.tempCT-=dt)<=0)p.tempC=null;
-      p.blinkT-=dt; if(p.blinkT<=0){p.blink=.14;p.blinkT=U.rand(2,6);} if(p.blink>0)p.blink-=dt;
-      if(!p.drag){
-        p.actT+=dt; p.sleepT+=dt; p.idleT+=dt;
-        if(p.state==='shocked'&&p.actT>1.5)p.state='idle';
-        else if(p.state==='happy'&&p.actT>1.5)p.state='idle';
-        else if(p.state==='love'&&p.actT>3)p.state='idle';
-        else if(p.state==='angry'&&p.actT>2)p.state='idle';
-        else if(p.sleepT>90){p.state='sleep';}
-        else if(c.personality==='warm'){
-          if(p.state==='walk')p.x+=p.dir*70*dt;
-          if(p.actT>4){p.actT=0;var r=Math.random();p.state=r<.35?'walk':(r<.45?'happy':'idle');p.dir=Math.random()<.5?1:-1;}
-        } else if(c.personality==='clingy'&&!idle){
-          if(Math.abs(this.mx-p.x)>150){p.state='walk';p.dir=this.mx>p.x?1:-1;p.x+=p.dir*100*dt;} else p.state='idle';
-        } else if(p.state!=='sleep') p.state='idle';
-      }
-      var dx2=this.mx-p.x, dy2=this.my-p.y;
-      p.gaze=Math.abs(dx2)>=Math.abs(dy2)?(dx2>0?'right':'left'):(dy2>0?'down':'up');
-      p.hover=U.lerp(p.hover,(Math.abs(dx2)<100&&Math.abs(dy2)<60)?1:0,.2);
-    }
-    for(var k=this.parts.length-1;k>=0;k--){var pt=this.parts[k];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=200*dt;pt.life-=dt*1.5;if(pt.life<=0)this.parts.splice(k,1);}
-  }
-};
+PA.bubbles={items:[],say:function(pet,text){if(!pet||!text||U.isQuiet(PA.state.cfg.quiet))return;var it=this.items.find(function(x){return x.id===pet.id;});if(it){it.text=text;it.st='in';it.t=0;it.alpha=0;return;}this.items.push({id:pet.id,text:text,st:'in',t:0,alpha:0});},sayMain:function(t){var p=PA.pets.main();if(p)this.say(p,t);},update:function(dt){var cfg=PA.state.cfg.bubble||{};for(var i=this.items.length-1;i>=0;i--){var b=this.items[i];b.t+=dt;if(b.st==='in'){b.alpha=Math.min(1,b.t/Math.max(.01,cfg.fadeIn||.3));if(b.t>=(cfg.fadeIn||.3)){b.st='hold';b.t=0;b.alpha=1;}}else if(b.st==='hold'){if(b.t>=(cfg.hold||4)){b.st='out';b.t=0;}}else{b.alpha=Math.max(0,1-b.t/Math.max(.01,cfg.fadeOut||.5));if(b.t>=(cfg.fadeOut||.5))this.items.splice(i,1);}}},draw:function(ctx){var cfg=Object.assign({fontSize:13,maxWidth:180,offset:46,bgColor:'#1e1e24',textColor:'#fff',tail:true},PA.state.cfg.bubble||{});if(!this.items.length)return;ctx.save();ctx.font=cfg.fontSize+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';var self=this;this.items.forEach(function(b){var pet=PA.pets.list.find(function(p){return p.id===b.id;});if(!pet)return;var lines=[],cur='';for(var ch of String(b.text)){var test=cur+ch;if(ctx.measureText(test).width>cfg.maxWidth&&cur){lines.push(cur);cur=ch;}else cur=test;}if(cur)lines.push(cur);var tw=Math.max(1,...lines.map(function(l){return ctx.measureText(l).width;}));var lh=cfg.fontSize*1.25,padX=8,padY=5;var bw=Math.ceil(tw+padX*2),bh=Math.ceil(lines.length*lh+padY*2);var bx=pet.x-bw/2,by=pet.y-cfg.offset-bh-(cfg.tail?6:0);ctx.globalAlpha=b.alpha;ctx.fillStyle=cfg.bgColor;self.round(ctx,bx,by,bw,bh,7);ctx.fill();if(cfg.tail){ctx.beginPath();ctx.moveTo(pet.x-6,by+bh-1);ctx.lineTo(pet.x,by+bh+6);ctx.lineTo(pet.x+6,by+bh-1);ctx.closePath();ctx.fill();}ctx.fillStyle=cfg.textColor;lines.forEach(function(line,i){ctx.fillText(line,pet.x,by+padY+lh*i+lh/2);});ctx.globalAlpha=1;});ctx.restore();},round:function(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}};
 
-PA.draw = function(ctx){
-  var c=PA.state.cfg, fs=Math.max(18,+c.size||40);
-  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-  PA.pets.list.forEach(function(p){
-    var bo=Math.sin(p.actT*3)*2, bs=1;
-    var sp=p.species, st=p.state;
-    if(p.blink>0&&(st==='idle'||st==='walk')) st='idle';
-    var txt=PA.emoji(sp,st,p.gaze,c.customEmojis);
-    var color=p.tempC&&p.tempCT>0?p.tempC:c.color;
-    var sq=p.drag?1:p.squashY;
-    ctx.save();
-    ctx.translate(p.x,p.y+bo); ctx.rotate(p.angle); ctx.scale(bs,bs*sq);
-    ctx.font='bold '+fs+'px "Microsoft YaHei",sans-serif';
-    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
-    ctx.lineWidth=Math.max(2,+c.outlineWidth||6); ctx.strokeStyle=c.outline;
-    ctx.strokeText(txt,0,0); ctx.fillStyle=color; ctx.fillText(txt,0,0);
-    ctx.restore();
-  });
-  PA.pets.parts.forEach(function(pt){
-    ctx.globalAlpha=Math.max(0,pt.life/pt.max);
-    if(pt.type==='heart'){ctx.font=(pt.size*4)+'px Arial';ctx.fillStyle='#ff4757';ctx.fillText('♥',pt.x,pt.y);}
-    else if(pt.type==='food'){ctx.font=(pt.size*4)+'px Arial';ctx.fillText('🥩',pt.x,pt.y);}
-    else{ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.size,0,Math.PI*2);ctx.fill();}
-    ctx.globalAlpha=1;
-  });
-};
+PA.weather={data:null,fetching:false,enabled:function(){return location.protocol==='http:'||location.protocol==='https:';},fetchT:async function(url,ms){ms=ms||6000;var c=new AbortController(),t=setTimeout(function(){c.abort();},ms);try{var r=await fetch(url,{signal:c.signal});if(!r.ok)throw 0;return await r.json();}finally{clearTimeout(t);}},refresh:async function(){if(!this.enabled()){this.data=null;PA.state.diag.weather='本地文件不联网';return;}if(this.fetching)return;var cfg=PA.state.cfg.weather||{};if(!cfg.enabled){this.data=null;PA.state.diag.weather='已禁用';return;}this.fetching=true;try{var lat=null,lon=null,city='';if(cfg.city&&cfg.city.trim()){var g=await this.fetchT('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(cfg.city.trim())+'&count=1&language=zh').catch(function(){return null;});var r=g&&g.results&&g.results[0];if(r){lat=r.latitude;lon=r.longitude;city=cfg.city.trim();}}if(lat==null){var urls=['https://ipapi.co/json/','https://ipwho.is/','https://freeipapi.com/api/json'];for(var i=0;i<urls.length&&lat==null;i++){var d=await this.fetchT(urls[i]).catch(function(){return null;});if(d&&typeof d.latitude==='number'){lat=d.latitude;lon=d.longitude;city=d.city||d.cityName||'';}}}if(lat==null){this.data=null;PA.state.diag.weather='获取失败';return;}var wd=await this.fetchT('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code').catch(function(){return null;});if(wd&&wd.current){this.data={temp:Math.round(wd.current.temperature_2m),city:city};PA.state.diag.weather=this.data.temp+'°C';}else{this.data=null;PA.state.diag.weather='获取失败';}}catch(e){this.data=null;PA.state.diag.weather='出错';}finally{this.fetching=false;}},start:function(){if(!this.enabled())return;var cfg=PA.state.cfg.weather||{};var m=Math.max(5,cfg.interval||30);clearInterval(this._t);this._t=setInterval(this.refresh.bind(this),m*60000);this.refresh();}};
 
-PA.api = {values:{}, async run(a){try{var r=await fetch(a.url);var d=await r.json();var v=U.getPath(d,a.path);if(v!=null){this.values[a.name]=String(v);PA.state.diag.apis[a.name]=String(v);}}catch(e){}}};
+PA.api={values:{},timers:[],valid:function(a){var e=[];if(!a.name||!/^[A-Za-z0-9_]+$/.test(a.name))e.push('name');if(!U.isUrl(a.url))e.push('url');if(!U.isPath(a.path))e.push('path');return e;},run:async function(a){try{var r=await fetch(a.url);var d=await r.json();var v=U.getPath(d,a.path);if(v!=null){this.values[a.name]=String(v);PA.state.diag.apis[a.name]=String(v);}}catch(e){}},start:function(){this.stop();if(!(location.protocol==='http:'||location.protocol==='https:'))return;(PA.state.cfg.apis||[]).slice(0,5).forEach(function(a){if(PA.api.valid(a).length===0){PA.api.run(a);PA.api.timers.push(setInterval(function(){PA.api.run(a);},Math.max(1,+a.interval||15)*60000));}});},stop:function(){this.timers.forEach(clearInterval);this.timers=[];}};
 
-PA.ui = {
-  open:function(){document.getElementById('settings').classList.add('open');this.render();},
-  close:function(){document.getElementById('settings').classList.remove('open');},
-  render:function(){
-    var c=PA.state.cfg;
-    var app=document.getElementById('pane-appearance');
-    app.innerHTML =
-      '<div class="fg">'+
-      '<div class="fr"><label>物种</label><select id="f-species"><option value="cat">猫</option><option value="dog">狗</option><option value="fox">狐</option></select></div>'+
-      '<div class="fr"><label>性格</label><select id="f-persona"><option value="warm">温</option><option value="quiet">静</option><option value="clingy">黏</option></select></div>'+
-      '<div class="fr"><label>大小</label><input id="f-size" type="number" min="20" max="140" value="'+c.size+'"></div>'+
-      '<div class="fr"><label>数量</label><select id="f-count"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>'+
-      '<div class="fr"><label>颜色</label><input class="hex" id="f-color" value="'+c.color+'"></div>'+
-      '<div class="fr"><label>描边</label><input class="hex" id="f-outline" value="'+c.outline+'"></div>'+
-      '</div>'+
-      '<div class="bg"><button class="btn b1" id="b-save">保存</button></div>';
-    document.getElementById('f-species').value=c.species;
-    document.getElementById('f-persona').value=c.personality;
-    document.getElementById('f-count').value=String(c.count||1);
-    document.getElementById('b-save').onclick=function(){
-      var cc=PA.state.cfg;
-      cc.species=document.getElementById('f-species').value;
-      cc.personality=document.getElementById('f-persona').value;
-      cc.size=U.clamp(parseInt(document.getElementById('f-size').value,10)||40,20,140);
-      cc.count=U.clamp(parseInt(document.getElementById('f-count').value,10)||1,1,3);
-      var hc=document.getElementById('f-color').value.trim(); if(U.isHex(hc))cc.color=hc;
-      var ho=document.getElementById('f-outline').value.trim(); if(U.isHex(ho))cc.outline=ho;
-      PA.save(); PA.pets.init(cc.count); PA.toast('已保存');
-    };
+PA.pets={list:[],parts:[],active:null,mx:0,my:0,last:performance.now(),G:1400,MAXV:1600,MAX_ANGLE:35,
+init:function(n){this.list=[];var w=innerWidth,h=innerHeight;n=U.clamp(n||1,1,3);for(var i=0;i<n;i++){this.list.push({id:i,species:PA.state.cfg.species,x:w/2+(i*130)-(n-1)*65,y:h-60,vx:0,vy:0,state:'idle',dir:Math.random()<.5?1:-1,drag:false,ox:0,oy:0,sx:0,sy:0,dragT:0,esc:false,floor:h-60,angle:0,angvel:0,theta:0,squashY:1,squashV:0,blinkT:U.rand(1,4),blink:0,gaze:'center',actT:0,sleepT:60,idleT:0,clickN:0,lastClick:0,tempE:null,tempET:0,tempC:null,tempCT:0});}},
+main:function(){return this.list[0]||null;},
+spawn:function(x,y,type,o){o=o||{};if(!PA.state.cfg.particles&&!o.force)return;this.parts.push({x:x,y:y,vx:o.vx!==undefined?o.vx:U.rand(-70,70),vy:o.vy!==undefined?o.vy:U.rand(-130,-20),life:o.life||1,max:o.life||1,type:type||'star',size:o.size||U.rand(2,5),color:o.color||PA.state.cfg.particleColor});},
+start:function(x,y){var sz=+PA.state.cfg.size||40,hw=Math.max(40,sz*1.15),hh=Math.max(26,sz*.6);for(var i=this.list.length-1;i>=0;i--){var p=this.list[i];if(Math.abs(x-p.x)<hw&&Math.abs(y-p.y)<hh){this.active=p;p.drag=true;p.state='drag';p.ox=x-p.x;p.oy=y-p.y;p.sx=0;p.sy=0;p.vx=0;p.vy=0;p.dragT=0;p.esc=false;p.theta=U.clamp(-p.ox/hw,-1,1)*this.MAX_ANGLE;var now=Date.now();if(now-p.lastClick<400)p.clickN++;else p.clickN=1;p.lastClick=now;if(p.clickN>=3){p.state='love';p.vy=-400;p.clickN=0;for(var j=0;j<12;j++)this.spawn(p.x,p.y,'heart');}return true;}}return false;},
+move:function(x,y){this.mx=x;this.my=y;this.last=performance.now();if(this.active&&this.active.drag){var p=this.active;var nx=x-p.ox,ny=y-p.oy;p.sx=nx-p.x;p.sy=ny-p.y;p.x=nx;p.y=ny;var sz=+PA.state.cfg.size||40,hw=Math.max(40,sz*1.15);p.theta=U.clamp((x-p.x)/hw,-1,1)*this.MAX_ANGLE;}},
+end:function(){if(this.active&&this.active.drag){var p=this.active;p.drag=false;if(p.state==='drag')p.state='idle';p.vx=U.clamp(p.vx+p.sx*12,-this.MAXV,this.MAXV);p.vy=U.clamp(p.vy+p.sy*12,-this.MAXV,this.MAXV);p.theta=0;this.active=null;}},
+right:function(x,y){var sz=+PA.state.cfg.size||40,hw=Math.max(40,sz*1.15),hh=Math.max(26,sz*.6);for(var i=this.list.length-1;i>=0;i--){var p=this.list[i];if(Math.abs(x-p.x)<hw&&Math.abs(y-p.y)<hh){p.state='happy';p.vy=-500;PA.state.affection+=10;for(var j=0;j<8;j++)this.spawn(p.x,p.y,'heart');PA.save();return true;}}return false;},
+feed:function(){if(PA.state.hunger>=100)return;PA.state.hunger=Math.min(100,PA.state.hunger+30);this.list.forEach(function(p){p.state='happy';for(var j=0;j<8;j++)PA.pets.spawn(p.x,p.y-40,'food');});PA.save();},
+update:function(dt,time){var c=PA.state.cfg;dt*=c.speed||1;var floor=innerHeight-60;for(var i=0;i<this.list.length;i++){var p=this.list[i];p.floor=floor;if(p.drag){p.dragT+=dt;if(p.dragT>10&&!p.esc&&Math.random()<Math.min(.3,(p.dragT-10)*.02)*dt*60){p.esc=true;p.drag=false;p.state='angry';p.vy=-200;p.theta=0;this.active=null;}}if(!p.drag){p.vy+=this.G*dt;p.vy=U.clamp(p.vy,-this.MAXV,this.MAXV);p.y+=p.vy*dt;p.x+=p.vx*dt;p.vx*=0.98;if(p.y>p.floor){var imp=Math.abs(p.vy);p.y=p.floor;if(imp>100){p.vy=-p.vy*0.4;p.squashV=Math.min(imp*0.02,1.2);}else p.vy=0;}if(p.x<60){p.x=60;p.vx=-p.vx*0.8;}if(p.x>innerWidth-60){p.x=innerWidth-60;p.vx=-p.vx*0.8;}p.squashV+=(1-p.squashY)*30*dt*60;p.squashV*=0.85;p.squashY=U.clamp(p.squashY+p.squashV*dt,0.92,1.06);}var target=p.drag?p.theta:0;p.angle+=(target-p.angle)*Math.min(1,12*dt);if(!p.drag){p.angvel*=(1-Math.min(1,10*dt));p.angle+=p.angvel*dt;}p.angle=U.clamp(p.angle,-this.MAX_ANGLE,this.MAX_ANGLE);p.angvel=U.clamp(p.angvel,-120,120);if(p.tempET>0&&(p.tempET-=dt)<=0)p.tempE=null;if(p.tempCT>0&&(p.tempCT-=dt)<=0)p.tempC=null;p.blinkT-=dt;if(p.blinkT<=0){p.blink=.14;p.blinkT=U.rand(2,6);}if(p.blink>0)p.blink-=dt;if(!p.drag){p.actT+=dt;p.sleepT+=dt;p.idleT+=dt;if(p.state==='shocked'&&p.actT>1.5)p.state='idle';else if(p.state==='happy'&&p.actT>1.5)p.state='idle';else if(p.state==='love'&&p.actT>3)p.state='idle';else if(p.state==='angry'&&p.actT>2)p.state='idle';else if(p.sleepT>90)p.state='sleep';else if(c.personality==='warm'){if(p.state==='walk')p.x+=p.dir*70*dt;if(p.actT>4){p.actT=0;var r=Math.random();p.state=r<.35?'walk':(r<.45?'happy':'idle');p.dir=Math.random()<.5?1:-1;}}else if(c.personality==='clingy'){if(Math.abs(this.mx-p.x)>150){p.state='walk';p.dir=this.mx>p.x?1:-1;p.x+=p.dir*100*dt;}else p.state='idle';}else if(p.state!=='sleep')p.state='idle';}var dx2=this.mx-p.x,dy2=this.my-p.y;p.gaze=Math.abs(dx2)>=Math.abs(dy2)?(dx2>0?'right':'left'):(dy2>0?'down':'up');}for(var k=this.parts.length-1;k>=0;k--){var pt=this.parts[k];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=200*dt;pt.life-=dt*1.5;if(pt.life<=0)this.parts.splice(k,1);}PA.bubbles.update(dt);}};
 
-    var bub=document.getElementById('pane-bubbles');
-    bub.innerHTML='<div class="fg"><div class="fr"><label>气泡停留</label><input id="b-hold" type="number" step="0.5" value="'+c.bubble.hold+'"></div><div class="fr"><label>天气启用</label><select id="b-wen"><option value="true">开</option><option value="false">关</option></select></div></div><div class="bg"><button class="btn b1" id="b-bsave">保存</button></div>';
-    document.getElementById('b-wen').value=String(!!c.weather.enabled);
-    document.getElementById('b-bsave').onclick=function(){
-      c.bubble.hold=parseFloat(document.getElementById('b-hold').value)||4;
-      c.weather.enabled=document.getElementById('b-wen').value==='true';
-      PA.save(); PA.toast('已保存');
-    };
+PA.rules={queue:[],runtime:{},onEvent:function(t,p){this.queue.push({type:t,pet:p,time:Date.now()});},checkOne:function(c,now,ev){var p=ev&&ev.pet?ev.pet:PA.pets.main(),s=PA.state;switch(c.type){case 'startup':return ev&&ev.type==='startup';case 'interval':{var iv=(+c.param||15)*60,key=c.type+(c.param||'');var last=this.lastInterval&&this.lastInterval[key]||0;if(now-last>=iv){this.lastInterval=this.lastInterval||{};this.lastInterval[key]=now;return true;}return false;}case 'idle':return p&&p.state==='idle';case 'drag':return ev&&ev.type==='drag';case 'drag_hold':return p&&p.drag&&p.dragT>=(+c.param||10);case 'fed':return ev&&ev.type==='fed';case 'click':return ev&&ev.type==='click';case 'pet':return ev&&ev.type==='pet';case 'collide':return ev&&ev.type==='collide';case 'land':return ev&&ev.type==='land';case 'wall':return ev&&ev.type==='wall';case 'mouse_near':return p&&Math.hypot(PA.pets.mx-p.x,PA.pets.my-p.y)<150;case 'hunger_low':return s.hunger<(+c.param||30);case 'night':{var h=new Date().getHours();return h>=23||h<5;}case 'weather_sunny':return PA.weather.data&&PA.weather.data.key==='sunny';case 'weather_rainy':return PA.weather.data&&PA.weather.data.key==='rainy';case 'always':return true;default:return false;}},check:function(conds,now,ev){var r=true;for(var i=0;i<conds.length;i++){var ok=this.checkOne(conds[i],now,ev);r=i===0?ok:(conds[i].op==='OR'?r||ok:r&&ok);}return r;},start:function(r,pet){if(this.runtime[r.id])return;this.runtime[r.id]={rule:r,pet:pet,acts:U.clone(r.acts||[]),idx:0,wait:0};PA.state.diag.rules.unshift(r.id);if(PA.state.diag.rules.length>20)PA.state.diag.rules.length=20;},step:function(rt){while(rt.idx<rt.acts.length){var a=rt.acts[rt.idx++];try{switch(a.type){case 'emoji':if(rt.pet){rt.pet.tempE=PA.emoji(rt.pet.species,a.value||'happy',rt.pet.gaze,PA.state.cfg.customEmojis);rt.pet.tempET=a.duration||2;}break;case 'speak':{var txt=this.vars(a.text||'');if(txt)PA.bubbles.sayMain(txt);}break;case 'jump':if(rt.pet)rt.pet.vy=-(a.strength||400);break;case 'shake':if(rt.pet)rt.pet.shake=1;break;case 'particle':if(rt.pet)for(var i=0;i<(a.count||5);i++)PA.pets.spawn(rt.pet.x,rt.pet.y,'star');break;case 'wait':rt.wait=+a.seconds||1;return;case 'loop':{var n=+a.count||1,ch=U.clone(a.children||[]);for(var k=0;k<n;k++)rt.acts.splice(rt.idx,0,...ch);break;}}}catch(e){}}delete this.runtime[rt.rule.id];},vars:function(t){var lang=PA.lang,s=PA.state,p=PA.pets.main(),w=PA.weather.data;var r=t.replace(/\{time\}/g,U.fmtTime(Date.now())).replace(/\{date\}/g,new Date().toLocaleDateString()).replace(/\{hunger\}/g,Math.round(s.hunger)).replace(/\{affection\}/g,Math.round(s.affection)).replace(/\{name\}/g,'桌宠');r=r.replace(/\{weather\}/g,w?(lang==='zh'?w.zh:w.en):'').replace(/\{temp\}/g,w?w.temp+'°C':'');return r;},update:function(dt,time){var rules=PA.state.cfg.rules||[];while(this.queue.length){var ev=this.queue.shift();rules.forEach(function(r){if(!r.enabled||PA.rules.runtime[r.id])return;if(PA.rules.check(r.conds||[],time/1000,ev))PA.rules.start(r,ev.pet||PA.pets.main());});}rules.forEach(function(r){if(!r.enabled||PA.rules.runtime[r.id])return;if(!r.conds||!r.conds.length)return;if(r.conds.some(function(c){return ['startup','drag','drag_hold','fed','click','pet','collide','land','wall'].indexOf(c.type)>=0;}))return;if(PA.rules.check(r.conds,time/1000,null))PA.rules.start(r,PA.pets.main());});var self=this;Object.keys(this.runtime).forEach(function(id){var rt=self.runtime[id];if(rt.wait>0){rt.wait-=dt;return;}self.step(rt);});}};
 
-    var bk=document.getElementById('pane-backup');
-    bk.innerHTML='<div class="bg"><button class="btn b1" id="b-export">导出配置（选择位置）</button><button class="btn b2" id="b-import">导入配置</button></div>';
-    document.getElementById('b-export').onclick=function(){
-      PA.saveFile('EmojiPet_Config_'+U.fmtDT(Date.now())+'.json',JSON.stringify({version:3,config:PA.state.cfg},null,2));
-    };
-    document.getElementById('b-import').onclick=async function(){
-      var t=await PA.chooseFile(); if(!t)return;
-      try{var d=JSON.parse(t);PA.state.cfg=Object.assign({},U.clone(PA.DEF),d.config||d);PA.save();PA.pets.init(PA.state.cfg.count);PA.ui.render();PA.toast('导入成功');}
-      catch(e){PA.toast('导入失败');}
-    };
+PA.ui={open:function(){var p=document.getElementById('settings');if(p)p.classList.add('open');this.render();},close:function(){var p=document.getElementById('settings');if(p)p.classList.remove('open');},render:function(){this.appearance();this.bubbles();this.rulesPane();this.backup();this.apiPane();this.console();},
+appearance:function(){var c=PA.state.cfg,el=document.getElementById('pane-appearance');var colors=['#2b2b2b','#ffffff','#7f8c8d','#bdc3c7','#000000','#e74c3c','#e67e22','#f1c40f','#2ecc71','#1abc9c','#3498db','#9b59b6','#34495e','#fd79a8','#e84393'];function grid(id,cur){return '<div class="grid" id="'+id+'">'+colors.map(function(x){return '<div class="cbtn '+(x===cur?'active':'')+'" data-c="'+x+'" style="background:'+x+'"></div>';}).join('')+'</div>';}el.innerHTML='<div class="fg">'+'<div class="fr"><label>物种</label><select id="f-sp"><option value="cat">猫</option><option value="dog">狗</option><option value="fox">狐</option></select></div>'+'<div class="fr"><label>性格</label><select id="f-pe"><option value="warm">温</option><option value="quiet">静</option><option value="clingy">黏</option></select></div>'+'<div class="fr"><label>大小</label><input id="f-size" type="number" min="20" max="140" value="'+c.size+'"></div>'+'<div class="fr"><label>数量</label><select id="f-count"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>'+'<div class="fr"><label>速度</label><input id="f-speed" type="range" min="0.25" max="2" step="0.05" value="'+c.speed+'"></div>'+'<div class="fr"><label>粒子</label><select id="f-particles"><option value="true">开</option><option value="false">关</option></select></div>'+'<div class="fr"><label>星空</label><select id="f-bg"><option value="true">开</option><option value="false">关</option></select></div>'+'<div class="fr"><label>名字标签</label><select id="f-name"><option value="true">开</option><option value="false">关</option></select></div>'+'</div>'+'<div class="fg"><div class="fr"><label>文字颜色</label><input class="hex" id="f-color" value="'+c.color+'"></div>'+grid('g-color',c.color)+'<div class="fr"><label>描边颜色</label><input class="hex" id="f-outline" value="'+c.outline+'"></div>'+grid('g-outline',c.outline)+'<div class="fr"><label>描边粗细</label><input id="f-ow" type="range" min="0" max="14" value="'+c.outlineWidth+'"></div>'+'<div class="fr"><label>粒子颜色</label><input class="hex" id="f-pcolor" value="'+c.particleColor+'"></div></div>'+'<div class="bg"><button class="btn b1" id="f-save">保存</button></div>';document.getElementById('f-sp').value=c.species;document.getElementById('f-pe').value=c.personality;document.getElementById('f-count').value=String(c.count||1);document.getElementById('f-particles').value=String(!!c.particles);document.getElementById('f-bg').value=String(!!c.bg);document.getElementById('f-name').value=String(!!c.nameLabel);function bindGrid(gid,inp){var g=document.getElementById(gid),i=document.getElementById(inp);g.querySelectorAll('.cbtn').forEach(function(b){b.onclick=function(){g.querySelectorAll('.cbtn').forEach(function(x){x.classList.remove('active');});b.classList.add('active');i.value=b.dataset.c;};});}bindGrid('g-color','f-color');bindGrid('g-outline','f-outline');document.getElementById('f-save').onclick=function(){var cc=PA.state.cfg;cc.species=document.getElementById('f-sp').value;cc.personality=document.getElementById('f-pe').value;cc.size=U.clamp(parseInt(document.getElementById('f-size').value,10)||40,20,140);cc.count=U.clamp(parseInt(document.getElementById('f-count').value,10)||1,1,3);cc.speed=U.clamp(parseFloat(document.getElementById('f-speed').value)||1,.25,2);cc.particles=document.getElementById('f-particles').value==='true';cc.bg=document.getElementById('f-bg').value==='true';cc.nameLabel=document.getElementById('f-name').value==='true';var h=document.getElementById('f-color').value.trim();if(U.isHex(h))cc.color=h;h=document.getElementById('f-outline').value.trim();if(U.isHex(h))cc.outline=h;cc.outlineWidth=parseInt(document.getElementById('f-ow').value,10)||6;h=document.getElementById('f-pcolor').value.trim();if(U.isHex(h))cc.particleColor=h;PA.save();PA.pets.init(cc.count);PA.toast('已保存');};},
+bubbles:function(){var c=PA.state.cfg,b=c.bubble||{},w=c.weather||{},q=c.quiet||{},el=document.getElementById('pane-bubbles');el.innerHTML='<div class="fg">'+'<div class="fr"><label>淡入</label><input id="b-fi" type="number" step="0.1" value="'+b.fadeIn+'"></div>'+'<div class="fr"><label>停留</label><input id="b-ho" type="number" step="0.5" value="'+b.hold+'"></div>'+'<div class="fr"><label>淡出</label><input id="b-fo" type="number" step="0.1" value="'+b.fadeOut+'"></div>'+'<div class="fr"><label>偏移</label><input id="b-of" type="number" value="'+b.offset+'"></div>'+'<div class="fr"><label>背景色</label><input class="hex" id="b-bg" value="'+b.bgColor+'"></div>'+'<div class="fr"><label>文字色</label><input class="hex" id="b-tx" value="'+b.textColor+'"></div>'+'<div class="fr"><label>字号</label><input id="b-fs" type="number" value="'+b.fontSize+'"></div>'+'<div class="fr"><label>最大宽度</label><input id="b-mw" type="number" value="'+b.maxWidth+'"></div>'+'</div><div class="div"></div>'+'<div class="fg">'+'<div class="fr"><label>天气启用</label><select id="w-en"><option value="true">开</option><option value="false">关</option></select></div>'+'<div class="fr"><label>城市</label><input id="w-city" type="text" value="'+(w.city||'')+'"></div>'+'<div class="fr"><label>刷新间隔</label><input id="w-int" type="number" value="'+(w.interval||30)+'"></div>'+'</div><div class="div"></div>'+'<div class="fg">'+'<div class="fr"><label>安静时段</label><select id="q-en"><option value="true">开</option><option value="false">关</option></select></div>'+'<div class="fr"><label>开始</label><input id="q-s" type="number" min="0" max="23" value="'+(q.start||23)+'"></div>'+'<div class="fr"><label>结束</label><input id="q-e" type="number" min="0" max="23" value="'+(q.end||8)+'"></div>'+'</div><div class="bg"><button class="btn b1" id="b-save">保存</button></div>';document.getElementById('w-en').value=String(!!w.enabled);document.getElementById('q-en').value=String(!!q.enabled);document.getElementById('b-save').onclick=function(){var cc=PA.state.cfg;cc.bubble=cc.bubble||{};cc.bubble.fadeIn=parseFloat(document.getElementById('b-fi').value)||.3;cc.bubble.hold=parseFloat(document.getElementById('b-ho').value)||4;cc.bubble.fadeOut=parseFloat(document.getElementById('b-fo').value)||.5;cc.bubble.offset=parseInt(document.getElementById('b-of').value,10)||46;cc.bubble.bgColor=document.getElementById('b-bg').value||'#1e1e24';cc.bubble.textColor=document.getElementById('b-tx').value||'#fff';cc.bubble.fontSize=parseInt(document.getElementById('b-fs').value,10)||13;cc.bubble.maxWidth=parseInt(document.getElementById('b-mw').value,10)||180;cc.weather=cc.weather||{};cc.weather.enabled=document.getElementById('w-en').value==='true';cc.weather.city=document.getElementById('w-city').value.trim();cc.weather.interval=parseInt(document.getElementById('w-int').value,10)||30;cc.quiet=cc.quiet||{};cc.quiet.enabled=document.getElementById('q-en').value==='true';cc.quiet.start=parseInt(document.getElementById('q-s').value,10)||23;cc.quiet.end=parseInt(document.getElementById('q-e').value,10)||8;PA.save();PA.weather.start();PA.toast('已保存');};},
+rulesPane:function(){var el=document.getElementById('pane-rules');var rules=PA.state.cfg.rules||[];el.innerHTML='<div class="bg"><button class="btn b1" id="r-new">新建规则</button><button class="btn b2" id="r-reset">重置默认</button><button class="btn b2" id="r-export">导出</button><button class="btn b2" id="r-import">导入</button></div><div id="r-list"></div>';var list=document.getElementById('r-list');rules.forEach(function(r,i){var d=document.createElement('div');d.className='rule-card';var c0=r.conds&&r.conds[0]?r.conds[0].type:'click';var a0=r.acts&&r.acts[0]?r.acts[0]:{type:'emoji',value:'happy'};d.innerHTML='<div class="row"><label><input type="checkbox" '+(r.enabled?'checked':'')+'> 启用</label>'+'<select class="rc">'+PA.COND.map(function(c){return '<option value="'+c[0]+'" '+(c[0]===c0?'selected':'')+'>'+c[1]+'</option>';}).join('')+'</select>'+'<select class="ra">'+PA.ACT.map(function(a){return '<option value="'+a[0]+'" '+(a[0]===a0.type?'selected':'')+'>'+a[1]+'</option>';}).join('')+'</select>'+'<input class="rv" value="'+(a0.text||a0.value||'')+'">'+'<button class="btn b3 rdel">删除</button></div>';d.querySelector('input[type=checkbox]').onchange=function(e){r.enabled=e.target.checked;PA.save();};d.querySelector('.rc').onchange=function(e){r.conds=[{type:e.target.value,param:''}];PA.save();};d.querySelector('.ra').onchange=function(e){r.acts[0]={type:e.target.value,value:''};PA.save();};d.querySelector('.rv').onchange=function(e){if(r.acts[0].type==='speak')r.acts[0].text=e.target.value;else r.acts[0].value=e.target.value;PA.save();};d.querySelector('.rdel').onclick=function(){PA.state.cfg.rules.splice(i,1);PA.save();PA.ui.rulesPane();};list.appendChild(d);});document.getElementById('r-new').onclick=function(){PA.state.cfg.rules.push({id:U.uuid(),enabled:true,conds:[{type:'click'}],acts:[{type:'speak',text:'你好！'}]});PA.save();PA.ui.rulesPane();};document.getElementById('r-reset').onclick=function(){if(confirm('重置默认规则？')){PA.state.cfg.rules=U.clone(PA.DEF_RULES);PA.save();PA.ui.rulesPane();}};document.getElementById('r-export').onclick=function(){PA.saveFile('EmojiPet_Rules_'+U.fmtDT(Date.now())+'.json',JSON.stringify(PA.state.cfg.rules,null,2));};document.getElementById('r-import').onclick=async function(){var t=await PA.chooseFile();if(!t)return;try{var d=JSON.parse(t);if(Array.isArray(d)){PA.state.cfg.rules=d;PA.save();PA.ui.rulesPane();}else PA.toast('无效规则文件');}catch(e){PA.toast('无效 JSON');}};},
+backup:function(){var el=document.getElementById('pane-backup');el.innerHTML='<div class="bg"><button class="btn b1" id="c-export">导出配置（选择位置）</button><button class="btn b2" id="c-import">导入配置</button><button class="btn b2" id="c-reset">重置默认</button></div>';document.getElementById('c-export').onclick=function(){PA.saveFile('EmojiPet_Config_'+U.fmtDT(Date.now())+'.json',JSON.stringify({version:3,config:PA.state.cfg},null,2));};document.getElementById('c-import').onclick=async function(){var t=await PA.chooseFile();if(!t)return;try{var d=JSON.parse(t);PA.state.cfg=Object.assign({},U.clone(PA.DEF),d.config||d);PA.save();PA.pets.init(PA.state.cfg.count);PA.ui.render();PA.toast('导入成功');}catch(e){PA.toast('导入失败');}};document.getElementById('c-reset').onclick=function(){if(confirm('重置为默认？')){PA.state.cfg=U.clone(PA.DEF);PA.state.cfg.rules=U.clone(PA.DEF_RULES);PA.save();PA.pets.init(1);PA.ui.render();}};},
+apiPane:function(){var el=document.getElementById('pane-api');var apis=PA.state.cfg.apis||[];el.innerHTML='<div class="fg">'+'<div class="fr"><label>名称</label><input id="a-name" type="text"></div>'+'<div class="fr"><label>URL</label><input id="a-url" type="text" placeholder="https://..."></div>'+'<div class="fr"><label>路径</label><input id="a-path" type="text"></div>'+'<div class="fr"><label>间隔(分钟)</label><input id="a-int" type="number" value="15"></div>'+'</div><div class="bg"><button class="btn b1" id="a-add">添加 API</button></div><div id="a-list"></div>';var list=document.getElementById('a-list');apis.forEach(function(a,i){var d=document.createElement('div');d.className='rule-card';d.innerHTML='<div class="row">'+a.name+' — '+a.url+' <button class="btn b3">删除</button></div>';d.querySelector('button').onclick=function(){PA.state.cfg.apis.splice(i,1);PA.save();PA.api.start();PA.ui.apiPane();};list.appendChild(d);});document.getElementById('a-add').onclick=function(){var a={name:document.getElementById('a-name').value.trim(),url:document.getElementById('a-url').value.trim(),path:document.getElementById('a-path').value.trim(),interval:parseInt(document.getElementById('a-int').value,10)||15};var errs=PA.api.valid(a);if(errs.length){PA.toast('参数无效：'+errs.join(', '));return;}if((PA.state.cfg.apis||[]).length>=5){PA.toast('最多 5 个 API');return;}PA.state.cfg.apis=PA.state.cfg.apis||[];PA.state.cfg.apis.push(a);PA.save();PA.api.start();PA.ui.apiPane();};},
+console:function(){var el=document.getElementById('pane-console');var d=PA.state.diag;el.innerHTML='<div class="console-log">Weather: '+(d.weather||'None')+'\nAPI: '+JSON.stringify(d.apis||{})+'\nRecent Rules: '+(d.rules||[]).join(', ')+'\nLocalStorage: '+(!!localStorage.getItem('emojiPetSave'))+'</div>';}};
 
-    var api=document.getElementById('pane-api');
-    api.innerHTML='<div class="fg"><div class="fr"><label>名称</label><input id="a-name" type="text"></div><div class="fr"><label>URL</label><input id="a-url" type="text" placeholder="https://..."></div><div class="fr"><label>路径</label><input id="a-path" type="text"></div></div><div class="bg"><button class="btn b1" id="a-add">添加</button></div>';
-    document.getElementById('a-add').onclick=function(){
-      var a={name:document.getElementById('a-name').value.trim(),url:document.getElementById('a-url').value.trim(),path:document.getElementById('a-path').value.trim()};
-      if(!/^[A-Za-z0-9_]+$/.test(a.name)||!U.isUrl(a.url)||!U.isPath(a.path)){PA.toast('参数无效');return;}
-      PA.state.cfg.apis=PA.state.cfg.apis||[]; PA.state.cfg.apis.push(a); PA.save(); PA.toast('已添加');
-    };
-  }
-};
+PA.draw=function(ctx){var c=PA.state.cfg,fs=Math.max(18,+c.size||40);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);PA.pets.list.forEach(function(p){var bo=Math.sin(p.actT*3)*2;var txt=(p.tempE&&p.tempET>0)?p.tempE:PA.emoji(p.species,p.state,p.gaze,c.customEmojis);var color=(p.tempC&&p.tempCT>0)?p.tempC:c.color;var sq=p.drag?1:p.squashY;ctx.save();ctx.translate(p.x,p.y+bo);ctx.rotate(p.angle*Math.PI/180);ctx.scale(1,sq);ctx.font='bold '+fs+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(2,+c.outlineWidth||6);ctx.strokeStyle=c.outline;ctx.strokeText(txt,0,0);ctx.fillStyle=color;ctx.fillText(txt,0,0);ctx.restore();});PA.pets.parts.forEach(function(pt){ctx.globalAlpha=Math.max(0,pt.life/pt.max);if(pt.type==='heart'){ctx.font=(pt.size*4)+'px Arial';ctx.fillStyle='#ff4757';ctx.fillText('♥',pt.x,pt.y);}else{ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;});PA.bubbles.draw(ctx);};
 
-PA.rules = {
-  open:function(){document.getElementById('rules').classList.add('open');this.render();},
-  close:function(){document.getElementById('rules').classList.remove('open');},
-  render:function(){
-    var list=document.getElementById('rulesbody');
-    list.innerHTML='<button class="btn b1" id="r-new">新建规则</button><div id="r-list"></div>';
-    var l=document.getElementById('r-list');
-    (PA.state.cfg.rules||[]).forEach(function(r){
-      var d=document.createElement('div');
-      d.style.cssText='border:1px solid #444;border-radius:8px;padding:8px;margin:8px 0;';
-      d.innerHTML='<div>'+r.conds[0].type+'</div><button class="btn b3">删除</button>';
-      d.querySelector('button').onclick=function(){PA.state.cfg.rules=PA.state.cfg.rules.filter(function(x){return x!==r;});PA.save();PA.rules.render();};
-      l.appendChild(d);
-    });
-    document.getElementById('r-new').onclick=function(){
-      PA.state.cfg.rules.push({id:U.uuid(),enabled:true,conds:[{type:'click'}],acts:[{type:'emoji',value:'happy'}]});
-      PA.save(); PA.rules.render();
-    };
-  }
-};
-
-PA.init = function(){
-  PA.load();
-  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
-  function resize(){cv.width=innerWidth;cv.height=innerHeight;}
-  resize(); addEventListener('resize',resize);
-  PA.pets.init(PA.state.cfg.count);
-  addEventListener('mousemove',function(e){PA.pets.move(e.clientX,e.clientY);});
-  addEventListener('mousedown',function(e){if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#control-dock')))return;if(e.button===0)PA.pets.start(e.clientX,e.clientY);});
-  addEventListener('mouseup',function(){PA.pets.end();});
-  addEventListener('contextmenu',function(e){e.preventDefault();if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#control-dock')))return;PA.pets.right(e.clientX,e.clientY);});
-  addEventListener('touchstart',function(e){if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#control-dock')))return;var t=e.touches[0];if(PA.pets.start(t.clientX,t.clientY))e.preventDefault();},{passive:false});
-  addEventListener('touchmove',function(e){var t=e.touches[0];PA.pets.move(t.clientX,t.clientY);},{passive:false});
-  addEventListener('touchend',function(){PA.pets.end();});
-  document.getElementById('gear').onclick=function(){PA.ui.open();};
-  document.getElementById('pclose').onclick=function(){PA.ui.close();};
-  document.getElementById('rclose').onclick=function(){PA.rules.close();};
-  document.getElementById('feed').onclick=function(){PA.pets.feed();};
-  document.getElementById('lang').onclick=function(){PA.toast('语言切换已预留');};
-  document.querySelectorAll('.tab').forEach(function(b){
-    b.onclick=function(){
-      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
-      document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('active');});
-      b.classList.add('active');
-      var p=document.getElementById('pane-'+b.dataset.t);
-      if(p)p.classList.add('active');
-    };
-  });
-  var last=performance.now();
-  function loop(t){
-    var dt=Math.min(.05,(t-last)/1000); last=t;
-    PA.pets.update(dt,t);
-    PA.draw(ctx);
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-};
-
+PA.init=function(){PA.load();var cv=document.getElementById('cv'),ctx=cv.getContext('2d');function resize(){cv.width=innerWidth;cv.height=innerHeight;}resize();addEventListener('resize',resize);PA.pets.init(PA.state.cfg.count);PA.weather.start();addEventListener('mousemove',function(e){PA.pets.move(e.clientX,e.clientY);});addEventListener('mousedown',function(e){if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#dock')))return;if(e.button===0)PA.pets.start(e.clientX,e.clientY);});addEventListener('mouseup',function(){PA.pets.end();});addEventListener('contextmenu',function(e){e.preventDefault();if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#dock')))return;PA.pets.right(e.clientX,e.clientY);});addEventListener('touchstart',function(e){if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#dock')))return;var t=e.touches[0];if(PA.pets.start(t.clientX,t.clientY))e.preventDefault();},{passive:false});addEventListener('touchmove',function(e){var t=e.touches[0];PA.pets.move(t.clientX,t.clientY);},{passive:false});addEventListener('touchend',function(){PA.pets.end();});document.getElementById('b-gear').onclick=function(){PA.ui.open();};document.getElementById('b-close').onclick=function(){PA.ui.close();};document.getElementById('b-feed').onclick=function(){PA.pets.feed();};document.getElementById('b-lang').onclick=function(){PA.lang=PA.lang==='zh'?'en':'zh';PA.toast(PA.lang==='zh'?'中文':'English');};document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('active');});b.classList.add('active');var p=document.getElementById('pane-'+b.dataset.tab);if(p)p.classList.add('active');};});var last=performance.now();function loop(t){var dt=Math.min(.05,(t-last)/1000);last=t;PA.pets.update(dt,t);PA.rules.update(dt,t);PA.draw(ctx);requestAnimationFrame(loop);}requestAnimationFrame(loop);};
 window.addEventListener('DOMContentLoaded',PA.init);
 })();
 </script>
