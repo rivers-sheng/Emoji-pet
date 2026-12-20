@@ -1,11 +1,11 @@
 # Emoji-Pet
 
 
-**[前往体验](https://rivers-sheng.github.io/Emoji-pet/)**
+**[前往体验](https://rivers-sheng.github.io/Emoji-pet/)**(前往windows安装版体验更佳)
 
-**[下载android版](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-android/emojipet.apk)**
+**[下载android版](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-android/emojipet.apk)**(前往windows安装版体验更佳)
 
-**[下载windows 安装版](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-windows/emojipet.exe)**
+**[下载windows安装版](https://github.com/rivers-sheng/Emoji-pet/releases/download/EmojiPet-windows/emojipet.exe)**
 
 
 一个基于 **HTML5 Canvas + PyQt6 WebEngine** 的跨平台颜文字桌宠。
