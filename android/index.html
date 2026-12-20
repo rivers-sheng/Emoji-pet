@@ -1,582 +1,409 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Emoji Pet</title>
-    <style>
-        html, body { 
-            margin: 0; padding: 0; width: 100%; height: 100%; 
-            overflow: hidden; user-select: none; 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif; 
-            cursor: default; touch-action: none; 
-            background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            box-sizing: border-box;
-        }
-        canvas { display: block; width: 100%; height: 100%; }
-        
-        /* --- 设置面板 --- */
-        #settings-panel {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: rgba(25, 25, 30, 0.95); color: #f0f0f0;
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px;
-            width: 90%; max-width: 380px; box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-            display: none; z-index: 1000; max-height: 85vh; overflow-y: auto;
-            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-        }
-        #settings-panel h3 { margin: 0 0 16px 0; text-align: center; font-size: 20px; font-weight: 600; color: #fff; letter-spacing: 1px; }
-        .form-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
-        .form-row { display: flex; justify-content: space-between; align-items: center; }
-        .form-row label { font-size: 14px; color: #aaa; }
-        
-        .form-row select, .form-row input[type="number"], .form-row input[type="text"] {
-            background: #2d2d35; color: white; border: 1px solid #444;
-            padding: 6px 10px; border-radius: 6px; outline: none; width: 140px;
-            font-family: inherit; font-size: 14px; box-sizing: border-box;
-        }
-        
-        .color-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; width: 100%; }
-        .color-btn { aspect-ratio: 1; border-radius: 4px; cursor: pointer; border: 2px solid transparent; box-sizing: border-box; transition: transform 0.1s; }
-        .color-btn:hover { transform: scale(1.15); border-color: #fff; }
-        .color-btn.active { border-color: #fff; box-shadow: 0 0 10px #fff; transform: scale(1.1); }
-        
-        .hex-input { background: #2d2d35; color: white; border: 1px solid #444; padding: 6px; border-radius: 6px; width: 80px; font-family: monospace; text-align: center; }
-
-        .btn-group { display: flex; gap: 12px; margin-top: 20px; }
-        .btn { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
-        .btn-primary { background: #00d2d3; color: #000; }
-        .btn-primary:hover { background: #01a3a4; }
-        .btn-secondary { background: #444; color: white; }
-        .btn-secondary:hover { background: #555; }
-        
-        .divider { height: 1px; background: rgba(255,255,255,0.1); margin: 16px 0; }
-
-        /* --- 悬浮控制坞 --- */
-        #control-dock {
-            position: absolute; bottom: calc(30px + env(safe-area-inset-bottom)); right: 20px;
-            display: flex; flex-direction: column; gap: 12px; z-index: 500;
-        }
-        .dock-btn {
-            width: 50px; height: 50px; background: rgba(40, 40, 50, 0.8);
-            color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center;
-            font-size: 24px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
-            transition: 0.3s; backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.2);
-        }
-        .dock-btn:active { transform: scale(0.9); background: rgba(80, 80, 80, 0.9); }
-
-        /* --- 底部版权小字 --- */
-        #footer-text {
-            position: absolute; bottom: calc(8px + env(safe-area-inset-bottom)); left: 0; width: 100%;
-            text-align: center; font-size: 10px; color: rgba(150, 150, 150, 0.4);
-            pointer-events: none; z-index: 10; line-height: 1.4;
-        }
-        #footer-text a { color: rgba(150, 150, 150, 0.4); text-decoration: none; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<title>Emoji Pet</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;user-select:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Microsoft YaHei",sans-serif;touch-action:none;background:linear-gradient(135deg,#141e30 0%,#243b55 100%)}
+canvas{display:block;width:100%;height:100%}
+#control-dock{position:absolute;right:18px;bottom:26px;display:flex;flex-direction:column;gap:10px;z-index:500}
+.dock-btn{width:48px;height:48px;border-radius:50%;background:rgba(40,40,50,.9);color:#fff;display:flex;justify-content:center;align-items:center;font-size:21px;cursor:pointer;border:1px solid rgba(255,255,255,.15);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.dock-btn:active{transform:scale(.92)}
+.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#1e1e24;color:#f0f0f0;border:1px solid #3a3a48;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.8);display:none;z-index:1000;max-height:86vh;overflow:hidden;flex-direction:column;width:92%;max-width:620px}
+.panel.open{display:flex}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #3a3a48;background:#191920;font-weight:600}
+.pc{width:30px;height:30px;border-radius:8px;border:none;background:#33333f;color:#ccc;cursor:pointer}
+.tabs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid #3a3a48;background:#191920;flex-wrap:wrap}
+.tab{flex:1;min-width:90px;padding:10px 6px;background:transparent;border:none;color:#888;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:#fff;border-bottom-color:#00d2d3}
+.pb{padding:16px 18px 20px;overflow-y:auto;flex:1}
+.pane{display:none}.pane.active{display:block}
+.fg{margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.fr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fr label{font-size:13px;color:#aaa}
+.fr select,.fr input[type=number],.fr input[type=text]{background:#2a2a35;color:#fff;border:1px solid #444;padding:6px 9px;border-radius:6px;outline:none;width:140px;font-size:13px}
+.fr input[type=range]{width:140px;accent-color:#00d2d3}
+.hex{background:#2a2a35;color:#fff;border:1px solid #444;padding:6px;border-radius:6px;width:84px;font-family:monospace;text-align:center}
+.div{height:1px;background:#33333f;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:100%}
+.cbtn{aspect-ratio:1;border-radius:4px;cursor:pointer;border:2px solid transparent}
+.cbtn.active{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.5)}
+.bg{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-width:90px;padding:9px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px}
+.b1{background:#fff;color:#000}
+.b2{background:#33333f;color:#ccc}
+.b3{background:#a83232;color:#fff}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:7px 14px;border-radius:18px;font-size:12px;z-index:9999;display:none}
+#footer{position:absolute;bottom:5px;left:0;width:100%;text-align:center;font-size:10px;color:rgba(180,180,180,.35);pointer-events:none}
+</style>
 </head>
 <body>
-    <canvas id="gameCanvas"></canvas>
+<canvas id="cv"></canvas>
+<div id="control-dock">
+  <div class="dock-btn" id="feed">🍖</div>
+  <div class="dock-btn" id="lang">EN</div>
+  <div class="dock-btn" id="gear">⚙️</div>
+</div>
 
-    <!-- 悬浮控制坞 -->
-    <div id="control-dock">
-        <div class="dock-btn" id="food-btn" title="投喂">🍖</div>
-        <div class="dock-btn" id="lang-btn" style="font-size: 16px; font-weight: bold;" title="中英切换">EN</div>
-        <div class="dock-btn" id="gear-btn" title="设置">⚙️</div>
-    </div>
+<div class="panel" id="settings">
+  <div class="ph"><span id="ptitle">桌宠控制中心</span><button class="pc" id="pclose">✕</button></div>
+  <div class="tabs">
+    <button class="tab active" data-t="appearance">外观</button>
+    <button class="tab" data-t="bubbles">气泡与天气</button>
+    <button class="tab" data-t="backup">配置与备份</button>
+    <button class="tab" data-t="api">自定义 API</button>
+  </div>
+  <div class="pb">
+    <div class="pane active" id="pane-appearance"></div>
+    <div class="pane" id="pane-bubbles"></div>
+    <div class="pane" id="pane-backup"></div>
+    <div class="pane" id="pane-api"></div>
+  </div>
+</div>
 
-    <!-- 设置面板 -->
-    <div id="settings-panel">
-        <h3 id="i18n-title">桌宠控制中心</h3>
-        
-        <div class="form-group">
-            <div class="form-row"><label id="i18n-species-label">物种：</label><select id="sel-species"><option value="cat" id="i18n-cat">猫</option><option value="dog" id="i18n-dog">狗</option><option value="fox" id="i18n-fox">狐</option></select></div>
-            <div class="form-row"><label id="i18n-persona-label">性格：</label><select id="sel-persona"><option value="warm" id="i18n-warm">温 (到处跑)</option><option value="quiet" id="i18n-quiet">静 (原地发呆)</option><option value="clingy" id="i18n-clingy">黏 (跟随)</option></select></div>
-            <div class="form-row"><label id="i18n-size-label">大小 (px)：</label><input type="number" id="inp-size" value="36" min="10" max="120"></div>
-            <div class="form-row"><label id="i18n-particles-label">粒子特效：</label><select id="sel-particles"><option value="true" id="i18n-on">开启</option><option value="false" id="i18n-off">关闭</option></select></div>
-            <div class="form-row"><label id="i18n-bg-label">星空背景：</label><select id="sel-bg"><option value="true" id="i18n-bg-on">开启</option><option value="false" id="i18n-bg-off" selected>关闭</option></select></div>
-            <div class="form-row"><label id="i18n-pet-count-label">同屏数量：</label><select id="sel-count"><option value="1">1 只</option><option value="2">2 只</option><option value="3">3 只</option></select></div>
-        </div>
-        
-        <div class="divider"></div>
-        <div class="form-group">
-            <div class="form-row"><label id="i18n-text-color">文字颜色：</label><input type="text" class="hex-input" id="hex-color" value="#2b2b2b" maxlength="7"></div>
-            <div class="color-grid" id="grid-color"></div>
-        </div>
-        <div class="form-group">
-            <div class="form-row"><label id="i18n-outline-color">描边颜色：</label><input type="text" class="hex-input" id="hex-outline" value="#ffffff" maxlength="7"></div>
-            <div class="color-grid" id="grid-outline"></div>
-        </div>
-        <div class="divider"></div>
-        <div class="form-group">
-            <div class="form-row"><label id="i18n-share-label">导入/导出外观：</label><input type="text" id="inp-share" placeholder="粘贴代码后按回车导入" style="width: 140px; font-size:12px;"></div>
-        </div>
-        <div class="btn-group">
-            <button class="btn btn-secondary" id="btn-cancel">取消</button>
-            <button class="btn btn-primary" id="btn-save">保存应用</button>
-        </div>
-    </div>
+<div class="panel" id="rules">
+  <div class="ph"><span id="rtitle">行为积木</span><button class="pc" id="rclose">✕</button></div>
+  <div class="pb" id="rulesbody"></div>
+</div>
 
-    <div id="footer-text">
-        作者: rivers晟 | 辅助制作: DeepSeek<br>
-        This is free and unencumbered software released into the public domain. <a href="https://unlicense.org" target="_blank">Unlicense</a>
-    </div>
+<div id="toast"></div>
+<div id="footer">作者: rivers晟 | 辅助制作: DeepSeek<br>This is free and unencumbered software released into the public domain. <a href="https://unlicense.org" target="_blank" style="color:inherit;text-decoration:none">Unlicense</a></div>
 
-    <script>
-        window.isSettingsOpen = false;
-        window.pets = [];
+<script>
+(function(){
+'use strict';
+var PA = window.PetApp = window.PetApp || {};
+var U = PA.utils = {
+  clamp:function(v,a,b){return Math.max(a,Math.min(b,v));},
+  lerp:function(a,b,t){return a+(b-a)*t;},
+  rand:function(a,b){return Math.random()*(b-a)+a;},
+  uuid:function(){return 'r_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);},
+  isHex:function(s){return /^#[0-9A-Fa-f]{6}$/.test(s);},
+  isUrl:function(u){return /^https:\/\//i.test(u);},
+  isPath:function(p){return /^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+|\[\d+\])*$/.test(p);},
+  getPath:function(o,p){try{var c=o,seg=p.replace(/\[(\d+)\]/g,'.$1').split('.').filter(Boolean);for(var i=0;i<seg.length;i++){if(c==null)return undefined;c=c[seg[i]];}return c;}catch(e){return undefined;}},
+  clone:function(o){try{return JSON.parse(JSON.stringify(o));}catch(e){return o;}},
+  fmtDT:function(ts){var d=new Date(ts),p=function(n){return String(n).padStart(2,'0');};return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());},
+  fmtTime:function(ts){var d=new Date(ts),p=function(n){return String(n).padStart(2,'0');};return p(d.getHours())+':'+p(d.getMinutes());}
+};
 
-        const I18N = {
-            zh: { title: "桌宠控制中心", species: "物种：", cat: "猫", dog: "狗", fox: "狐", persona: "性格：", warm: "温 (到处跑)", quiet: "静 (原地发呆)", clingy: "黏 (跟随鼠标)", size: "大小 (px)：", particles: "粒子特效：", bg: "星空背景：", on: "开启", off: "关闭", petCount: "同屏数量：", share: "导入/导出外观：", textColor: "文字颜色：", outlineColor: "描边颜色：", cancel: "取消", save: "保存应用", btnLang: "EN" },
-            en: { title: "Pet Control Center", species: "Species: ", cat: "Cat", dog: "Dog", fox: "Fox", persona: "Persona: ", warm: "Warm (Roam)", quiet: "Quiet (Idle)", clingy: "Clingy (Follow)", size: "Size (px): ", particles: "Particles: ", bg: "Stars Bg: ", on: "On", off: "Off", petCount: "Pet Count: ", share: "Import/Export: ", textColor: "Text Color: ", outlineColor: "Outline: ", cancel: "Cancel", save: "Save", btnLang: "中" }
-        };
-        let currentLang = 'zh';
+PA.EMOJI = {
+  cat:{idle:'(=^{eye}ω{eye}^=)',walk:'(=^{eye}ω{eye}^=)ﾉ',drag:'(=^{eye}ω{eye}^=)?',sleep:'(=-ω-)=zZ',happy:'(=^{eye}ω{eye}^=)♪',shocked:'(°Д°)',angry:'(=｀ω´=)',love:'(=^ ♡ ω ♡ ^=)',sad:'(=；ω；=)'},
+  dog:{idle:'▼{eye}ᴥ{eye}▼',walk:'▼{eye}ᴥ{eye}▼ﾉ',drag:'▼{eye}ᴥ{eye}▼?',sleep:'▼-ᴥ-▼=zZ',happy:'▼{eye}ᴥ{eye}▼♪',shocked:'▼OᴥO▼',angry:'▼｀ᴥ´▼',love:'▼♡ᴥ♡▼',sad:'▼；ᴥ；▼'},
+  fox:{idle:'(ᵔ{eye}ω{eye}ᵔ)',walk:'(ᵔ{eye}ω{eye}ᵔ)ﾉ',drag:'(ᵔ{eye}ω{eye}ᵔ)?',sleep:'(ᵔ-ω-ᵔ)=zZ',happy:'(ᵔ{eye}ω{eye}ᵔ)♪',shocked:'(ᵔOωOᵔ)',angry:'(ᵔ｀ω´ᵔ)',love:'(ᵔ♡ω♡ᵔ)',sad:'(ᵔ；ω；ᵔ)'}
+};
+PA.EYES = {left:'‹',right:'›',up:'ᵔ',down:'ᵕ',center:'•',blink:'-'};
+PA.emoji = function(sp,st,gaze,custom){
+  var raw = (custom&&custom[sp]&&custom[sp][st]) || ((PA.EMOJI[sp]||PA.EMOJI.cat)[st]) || PA.EMOJI.cat.idle;
+  return raw.replace(/\{eye\}/g, PA.EYES[gaze]||PA.EYES.center);
+};
 
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.addEventListener('resize', resize); resize();
+PA.DEF = {
+  species:'cat', personality:'warm', size:40, count:1, speed:1,
+  particles:true, bg:false, nameLabel:false,
+  color:'#2b2b2b', outline:'#ffffff', outlineWidth:6, particleColor:'#feca57',
+  bubble:{fadeIn:.3,hold:4,fadeOut:.5,offset:46,bgColor:'#1e1e24',textColor:'#fff',fontSize:13,maxWidth:180,tail:true,elastic:true},
+  weather:{enabled:true,city:'',interval:30},
+  quiet:{enabled:false,start:23,end:8},
+  apis:[]
+};
+PA.DEF_RULES = [
+  {id:'r_start',enabled:true,conds:[{type:'startup'}],acts:[{type:'speak',text:'你好呀！'}]},
+  {id:'r_feed',enabled:true,conds:[{type:'fed'}],acts:[{type:'emoji',value:'love'}]}
+];
+PA.state = {cfg:null,hunger:100,affection:0,coins:0,diag:{weather:'未获取',apis:{},rules:[]}};
 
-        const EMOJI_SET = {
-            cat: { idle: "(=^{eye}ω{eye}^=)", walk: "(=^{eye}ω{eye}^=)ﾉ", drag: "(=^{eye}ω{eye}^=)?", sleep: "(=-ω-)=zZ", dizzy: "(@_@)", happy: "(=^{eye}ω{eye}^=)♪", shocked: "(°Д°)", angry: "(=｀ω´=)", love: "(=^ ♡ ω ♡ ^=)", sad: "(=；ω；=)", hungry: "(=^；ω；^=)🍖" },
-            dog: { idle: "▼{eye}ᴥ{eye}▼", walk: "▼{eye}ᴥ{eye}▼ﾉ", drag: "▼{eye}ᴥ{eye}▼?", sleep: "▼-ᴥ-▼=zZ", dizzy: "(@_@)", happy: "▼{eye}ᴥ{eye}▼♪", shocked: "▼OᴥO▼", angry: "▼｀ᴥ´▼", love: "▼♡ᴥ♡▼", sad: "▼；ᴥ；▼", hungry: "▼；ᴥ；▼🍖" },
-            fox: { idle: "(ᵔ{eye}ω{eye}ᵔ)", walk: "(ᵔ{eye}ω{eye}ᵔ)ﾉ", drag: "(ᵔ{eye}ω{eye}ᵔ)?", sleep: "(ᵔ-ω-ᵔ)=zZ", dizzy: "(@_@)", happy: "(ᵔ{eye}ω{eye}ᵔ)♪", shocked: "(ᵔOωOᵔ)", angry: "(ᵔ｀ω´ᵔ)", love: "(ᵔ♡ω♡ᵔ)", sad: "(ᵔ；ω；ᵔ)", hungry: "(ᵔ；ω；ᵔ)🍖" }
-        };
-        const EYES = { left: "‹", right: "›", up: "ᵔ", down: "ᵕ", center: "•" };
+PA.load = function(){
+  var s=null; try{s=JSON.parse(localStorage.getItem('emojiPetSave'));}catch(e){}
+  if(!s) s={cfg:U.clone(PA.DEF),hunger:100,affection:0,coins:0};
+  s.cfg=Object.assign({},U.clone(PA.DEF),s.cfg||{});
+  if(!s.cfg.rules||!s.cfg.rules.length) s.cfg.rules=U.clone(PA.DEF_RULES);
+  PA.state.cfg=s.cfg; PA.state.hunger=s.hunger||100; PA.state.affection=s.affection||0; PA.state.coins=s.coins||0; PA.state._raw=s;
+};
+PA.save = function(){
+  PA.state._raw.cfg=PA.state.cfg; PA.state._raw.hunger=PA.state.hunger;
+  try{localStorage.setItem('emojiPetSave',JSON.stringify(PA.state._raw));}catch(e){}
+};
+PA.toast = function(m){var e=document.getElementById('toast');e.textContent=m;e.style.display='block';clearTimeout(PA._tt);PA._tt=setTimeout(function(){e.style.display='none';},2000);};
 
-        let saveData = JSON.parse(localStorage.getItem("emojiPetSave")) || {
-            config: { species: "cat", personality: "warm", color: "#2b2b2b", outline: "#ffffff", size: 36, particles: true, bg: false, count: 1 },
-            hunger: 100, affection: 0, coins: 0
-        };
-        let config = saveData.config;
-        if (config.bg === undefined) config.bg = false;
-        
-        function saveGame() {
-            saveData.config = config;
-            localStorage.setItem("emojiPetSave", JSON.stringify(saveData));
+PA.saveFile = async function(name, text){
+  var blob=new Blob([text],{type:'application/json'});
+  if(window.showSaveFilePicker){
+    try{
+      var h=await window.showSaveFilePicker({suggestedName:name});
+      var w=await h.createWritable(); await w.write(blob); await w.close();
+      PA.toast('已保存到所选位置'); return;
+    }catch(e){ if(e.name==='AbortError'){return;} }
+  }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  PA.toast('已下载到默认目录');
+};
+PA.chooseFile = function(){
+  return new Promise(function(res){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files[0];if(!f)return res(null);var r=new FileReader();r.onload=function(){res(String(r.result));};r.readAsText(f);};i.click();});
+};
+
+PA.pets = {
+  list:[], parts:[], active:null, mx:0, my:0, last:performance.now(),
+  init:function(n){
+    this.list=[]; var w=innerWidth,h=innerHeight; n=U.clamp(n||1,1,3);
+    var order=['cat','dog','fox'], late=new Date().getHours()>=23||new Date().getHours()<5;
+    for(var i=0;i<n;i++){
+      this.list.push({id:i,species:n===1?PA.state.cfg.species:order[i%3],x:w/2+(i*130)-(n-1)*65,y:h-60,vx:0,vy:0,state:late?'sleep':'idle',dir:Math.random()<.5?1:-1,drag:false,ox:0,oy:0,sx:0,sy:0,dragT:0,esc:false,floor:h-60,angle:0,angvel:0,squashY:1,squashV:0,blinkT:U.rand(1,4),blink:0,yawnT:U.rand(8,20),yawn:0,shake:0,gaze:'center',actT:0,sleepT:late?0:60,idleT:0,clickN:0,lastClick:0,tempE:null,tempET:0,tempC:null,tempCT:0,hover:0});
+    }
+  },
+  main:function(){return this.list[0]||null;},
+  spawn:function(x,y,type,o){
+    o=o||{}; if(!PA.state.cfg.particles&&!o.force) return;
+    this.parts.push({x:x,y:y,vx:o.vx!==undefined?o.vx:U.rand(-70,70),vy:o.vy!==undefined?o.vy:U.rand(-130,-20),life:o.life||1,max:o.life||1,type:type||'star',size:o.size||U.rand(2,5),color:o.color||PA.state.cfg.particleColor});
+  },
+  start:function(x,y){
+    var sz=+PA.state.cfg.size||40, hw=Math.max(40,sz*1.15), hh=Math.max(26,sz*.6);
+    for(var i=this.list.length-1;i>=0;i--){
+      var p=this.list[i];
+      if(Math.abs(x-p.x)<hw&&Math.abs(y-p.y)<hh){
+        this.active=p; p.drag=true; p.state='drag'; p.ox=x-p.x; p.oy=y-p.y; p.vx=p.vy=0; p.dragT=0; p.esc=false;
+        var now=Date.now(); if(now-p.lastClick<400) p.clickN++; else p.clickN=1; p.lastClick=now;
+        if(p.clickN>=3){p.state='love';p.vy=-400;p.clickN=0;for(var j=0;j<12;j++)this.spawn(p.x,p.y,'heart');}
+        return true;
+      }
+    }
+    return false;
+  },
+  move:function(x,y){
+    this.mx=x; this.my=y; this.last=performance.now();
+    if(this.active&&this.active.drag){
+      var p=this.active;
+      p.sx=x-p.x; p.sy=y-p.y;
+      p.angvel=U.clamp(p.angvel+p.ox*.2+p.sx*.1,-20,20);
+      p.x=x-p.ox; p.y=y-p.oy;
+    }
+  },
+  end:function(){
+    if(this.active&&this.active.drag){
+      var p=this.active; p.drag=false; if(p.state==='drag')p.state='idle';
+      if(Math.abs(p.sx)>20)p.vx=p.sx*10; if(Math.abs(p.sy)>20)p.vy=p.sy*10;
+      this.active=null;
+    }
+  },
+  right:function(x,y){
+    var sz=+PA.state.cfg.size||40, hw=Math.max(40,sz*1.15), hh=Math.max(26,sz*.6);
+    for(var i=this.list.length-1;i>=0;i--){
+      var p=this.list[i];
+      if(Math.abs(x-p.x)<hw&&Math.abs(y-p.y)<hh){
+        p.state='happy'; p.vy=-500; PA.state.affection+=10;
+        for(var j=0;j<8;j++)this.spawn(p.x,p.y,'heart');
+        PA.save(); return true;
+      }
+    }
+    return false;
+  },
+  feed:function(){
+    if(PA.state.hunger>=100)return;
+    PA.state.hunger=Math.min(100,PA.state.hunger+30);
+    this.list.forEach(function(p){p.state='happy';for(var j=0;j<8;j++)PA.pets.spawn(p.x,p.y-40,'food');});
+    PA.save();
+  },
+  update:function(dt,time){
+    var c=PA.state.cfg; dt*=c.speed||1;
+    var idle=(time-this.last)>1500, floor=innerHeight-60;
+    for(var i=0;i<this.list.length;i++){
+      var p=this.list[i]; p.floor=floor;
+      for(var j=i+1;j<this.list.length;j++){
+        var q=this.list[j],dx=p.x-q.x,dy=p.y-q.y;
+        if(Math.abs(dx)<80&&Math.abs(dy)<40){p.vx+=dx>0?90:-90;q.vx+=dx>0?-90:90;if(p.state==='idle')p.state='shocked';if(q.state==='idle')q.state='shocked';}
+      }
+      if(p.drag){
+        p.dragT+=dt;
+        if(p.dragT>10&&!p.esc&&Math.random()<Math.min(.3,(p.dragT-10)*.02)*dt*60){
+          p.esc=true;p.drag=false;p.state='angry';p.vy=-200;this.active=null;
         }
-
-        let bgOffset = { x: 0, y: 0 };
-        let stars = Array.from({length: 50}, () => ({
-            x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-            size: Math.random() * 2 + 1, speed: Math.random() * 0.5 + 0.1
-        }));
-
-        function initPets() {
-            window.pets = [];
-            let currentHour = new Date().getHours();
-            let isLate = (currentHour >= 23 || currentHour < 5);
-            
-            for(let i=0; i<config.count; i++) {
-                window.pets.push({
-                    id: i, x: window.innerWidth / 2 + (i * 100) - ((config.count-1)*50), y: window.innerHeight - 40,
-                    vx: 0, vy: 0, state: isLate ? "sleep" : "idle", direction: 1,
-                    isDragging: false, dragOffX: 0, dragOffY: 0, dragSpeedX: 0, dragSpeedY: 0,
-                    gravity: 1500, walkSpeed: 70, breathTime: 0, gaze: "center",
-                    actionTimer: 0, sleepTimer: isLate ? 0 : 60, clickCount: 0, lastClickTime: 0,
-                    currentFloor: window.innerHeight - 40, angle: 0, angvel: 0
-                });
-            }
+      }
+      if(!p.drag){
+        p.vy+=1500*dt; p.y+=p.vy*dt; p.x+=p.vx*dt; p.vx*=.98; p.angvel*=.95; p.angle+=p.angvel*dt;
+        if(p.y>p.floor){
+          var imp=Math.abs(p.vy); p.y=p.floor;
+          if(imp>100){p.vy=-p.vy*.4;p.squashV=Math.min(imp*.02,1.2);}else p.vy=0;
         }
-        initPets();
+        if(p.x<60){p.x=60;p.vx=-p.vx*.8;} if(p.x>innerWidth-60){p.x=innerWidth-60;p.vx=-p.vx*.8;}
+        p.squashV+=(1-p.squashY)*30*dt*60; p.squashV*=.85; p.squashY=U.clamp(p.squashY+p.squashV*dt,.92,1.06);
+      }
+      if(p.tempET>0&&(p.tempET-=dt)<=0)p.tempE=null;
+      if(p.tempCT>0&&(p.tempCT-=dt)<=0)p.tempC=null;
+      p.blinkT-=dt; if(p.blinkT<=0){p.blink=.14;p.blinkT=U.rand(2,6);} if(p.blink>0)p.blink-=dt;
+      if(!p.drag){
+        p.actT+=dt; p.sleepT+=dt; p.idleT+=dt;
+        if(p.state==='shocked'&&p.actT>1.5)p.state='idle';
+        else if(p.state==='happy'&&p.actT>1.5)p.state='idle';
+        else if(p.state==='love'&&p.actT>3)p.state='idle';
+        else if(p.state==='angry'&&p.actT>2)p.state='idle';
+        else if(p.sleepT>90){p.state='sleep';}
+        else if(c.personality==='warm'){
+          if(p.state==='walk')p.x+=p.dir*70*dt;
+          if(p.actT>4){p.actT=0;var r=Math.random();p.state=r<.35?'walk':(r<.45?'happy':'idle');p.dir=Math.random()<.5?1:-1;}
+        } else if(c.personality==='clingy'&&!idle){
+          if(Math.abs(this.mx-p.x)>150){p.state='walk';p.dir=this.mx>p.x?1:-1;p.x+=p.dir*100*dt;} else p.state='idle';
+        } else if(p.state!=='sleep') p.state='idle';
+      }
+      var dx2=this.mx-p.x, dy2=this.my-p.y;
+      p.gaze=Math.abs(dx2)>=Math.abs(dy2)?(dx2>0?'right':'left'):(dy2>0?'down':'up');
+      p.hover=U.lerp(p.hover,(Math.abs(dx2)<100&&Math.abs(dy2)<60)?1:0,.2);
+    }
+    for(var k=this.parts.length-1;k>=0;k--){var pt=this.parts[k];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=200*dt;pt.life-=dt*1.5;if(pt.life<=0)this.parts.splice(k,1);}
+  }
+};
 
-        let particles = [];
-        function spawnParticle(x, y, type="star") {
-            if (!config.particles) return;
-            particles.push({
-                x: x, y: y, vx: (Math.random() - 0.5) * 150, vy: (Math.random() - 1) * 150,
-                life: 1.0, color: type === "heart" ? "#ff4757" : (type === "food" ? "#f39c12" : "#feca57"),
-                size: Math.random() * 4 + 2, type: type
-            });
-        }
+PA.draw = function(ctx){
+  var c=PA.state.cfg, fs=Math.max(18,+c.size||40);
+  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  PA.pets.list.forEach(function(p){
+    var bo=Math.sin(p.actT*3)*2, bs=1;
+    var sp=p.species, st=p.state;
+    if(p.blink>0&&(st==='idle'||st==='walk')) st='idle';
+    var txt=PA.emoji(sp,st,p.gaze,c.customEmojis);
+    var color=p.tempC&&p.tempCT>0?p.tempC:c.color;
+    var sq=p.drag?1:p.squashY;
+    ctx.save();
+    ctx.translate(p.x,p.y+bo); ctx.rotate(p.angle); ctx.scale(bs,bs*sq);
+    ctx.font='bold '+fs+'px "Microsoft YaHei",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+    ctx.lineWidth=Math.max(2,+c.outlineWidth||6); ctx.strokeStyle=c.outline;
+    ctx.strokeText(txt,0,0); ctx.fillStyle=color; ctx.fillText(txt,0,0);
+    ctx.restore();
+  });
+  PA.pets.parts.forEach(function(pt){
+    ctx.globalAlpha=Math.max(0,pt.life/pt.max);
+    if(pt.type==='heart'){ctx.font=(pt.size*4)+'px Arial';ctx.fillStyle='#ff4757';ctx.fillText('♥',pt.x,pt.y);}
+    else if(pt.type==='food'){ctx.font=(pt.size*4)+'px Arial';ctx.fillText('🥩',pt.x,pt.y);}
+    else{ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.size,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;
+  });
+};
 
-        let mouseX = 0, mouseY = 0, prevMouseX = 0, prevMouseY = 0;
-        let lastMouseMoveTime = performance.now();
-        let activePet = null;
+PA.api = {values:{}, async run(a){try{var r=await fetch(a.url);var d=await r.json();var v=U.getPath(d,a.path);if(v!=null){this.values[a.name]=String(v);PA.state.diag.apis[a.name]=String(v);}}catch(e){}}};
 
-        function onStart(clientX, clientY) {
-            if (window.isSettingsOpen) return false;
-            for(let i=window.pets.length-1; i>=0; i--) {
-                let p = window.pets[i];
-                const dx = clientX - p.x;
-                const dy = clientY - p.y;
-                if (Math.abs(dx) < 120 && Math.abs(dy) < 60) {
-                    activePet = p;
-                    p.isDragging = true; p.state = "drag";
-                    p.dragOffX = dx; p.dragOffY = dy;
-                    p.vx = 0; p.vy = 0; p.sleepTimer = 0; p.angvel = 0;
+PA.ui = {
+  open:function(){document.getElementById('settings').classList.add('open');this.render();},
+  close:function(){document.getElementById('settings').classList.remove('open');},
+  render:function(){
+    var c=PA.state.cfg;
+    var app=document.getElementById('pane-appearance');
+    app.innerHTML =
+      '<div class="fg">'+
+      '<div class="fr"><label>物种</label><select id="f-species"><option value="cat">猫</option><option value="dog">狗</option><option value="fox">狐</option></select></div>'+
+      '<div class="fr"><label>性格</label><select id="f-persona"><option value="warm">温</option><option value="quiet">静</option><option value="clingy">黏</option></select></div>'+
+      '<div class="fr"><label>大小</label><input id="f-size" type="number" min="20" max="140" value="'+c.size+'"></div>'+
+      '<div class="fr"><label>数量</label><select id="f-count"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>'+
+      '<div class="fr"><label>颜色</label><input class="hex" id="f-color" value="'+c.color+'"></div>'+
+      '<div class="fr"><label>描边</label><input class="hex" id="f-outline" value="'+c.outline+'"></div>'+
+      '</div>'+
+      '<div class="bg"><button class="btn b1" id="b-save">保存</button></div>';
+    document.getElementById('f-species').value=c.species;
+    document.getElementById('f-persona').value=c.personality;
+    document.getElementById('f-count').value=String(c.count||1);
+    document.getElementById('b-save').onclick=function(){
+      var cc=PA.state.cfg;
+      cc.species=document.getElementById('f-species').value;
+      cc.personality=document.getElementById('f-persona').value;
+      cc.size=U.clamp(parseInt(document.getElementById('f-size').value,10)||40,20,140);
+      cc.count=U.clamp(parseInt(document.getElementById('f-count').value,10)||1,1,3);
+      var hc=document.getElementById('f-color').value.trim(); if(U.isHex(hc))cc.color=hc;
+      var ho=document.getElementById('f-outline').value.trim(); if(U.isHex(ho))cc.outline=ho;
+      PA.save(); PA.pets.init(cc.count); PA.toast('已保存');
+    };
 
-                    const now = Date.now();
-                    if (now - p.lastClickTime < 400) p.clickCount++; else p.clickCount = 1;
-                    p.lastClickTime = now;
-                    
-                    if (p.clickCount >= 3) {
-                        p.state = "love"; p.vy = -400; p.clickCount = 0; p.actionTimer = 0;
-                        saveData.affection += 5;
-                        for(let j=0; j<15; j++) spawnParticle(p.x, p.y, "heart");
-                    }
-                    return true;
-                }
-            }
-            return false;
-        }
+    var bub=document.getElementById('pane-bubbles');
+    bub.innerHTML='<div class="fg"><div class="fr"><label>气泡停留</label><input id="b-hold" type="number" step="0.5" value="'+c.bubble.hold+'"></div><div class="fr"><label>天气启用</label><select id="b-wen"><option value="true">开</option><option value="false">关</option></select></div></div><div class="bg"><button class="btn b1" id="b-bsave">保存</button></div>';
+    document.getElementById('b-wen').value=String(!!c.weather.enabled);
+    document.getElementById('b-bsave').onclick=function(){
+      c.bubble.hold=parseFloat(document.getElementById('b-hold').value)||4;
+      c.weather.enabled=document.getElementById('b-wen').value==='true';
+      PA.save(); PA.toast('已保存');
+    };
 
-        function onMove(clientX, clientY) {
-            mouseX = clientX; mouseY = clientY;
-            lastMouseMoveTime = performance.now();
-            bgOffset.x = (mouseX - window.innerWidth/2) * 0.02;
-            bgOffset.y = (mouseY - window.innerHeight/2) * 0.02;
+    var bk=document.getElementById('pane-backup');
+    bk.innerHTML='<div class="bg"><button class="btn b1" id="b-export">导出配置（选择位置）</button><button class="btn b2" id="b-import">导入配置</button></div>';
+    document.getElementById('b-export').onclick=function(){
+      PA.saveFile('EmojiPet_Config_'+U.fmtDT(Date.now())+'.json',JSON.stringify({version:3,config:PA.state.cfg},null,2));
+    };
+    document.getElementById('b-import').onclick=async function(){
+      var t=await PA.chooseFile(); if(!t)return;
+      try{var d=JSON.parse(t);PA.state.cfg=Object.assign({},U.clone(PA.DEF),d.config||d);PA.save();PA.pets.init(PA.state.cfg.count);PA.ui.render();PA.toast('导入成功');}
+      catch(e){PA.toast('导入失败');}
+    };
 
-            if (activePet && activePet.isDragging) {
-                let p = activePet;
-                p.dragSpeedX = clientX - p.x;
-                p.dragSpeedY = clientY - p.y;
-                let torque = p.dragOffX * 0.2; 
-                p.angvel += torque + p.dragSpeedX * 0.1; 
-                p.angvel = Math.max(-20, Math.min(20, p.angvel));
-                p.x = clientX - p.dragOffX;
-                p.y = clientY - p.dragOffY;
-                if (Math.random() < 0.3) spawnParticle(p.x, p.y + 20, "star");
-            }
-        }
+    var api=document.getElementById('pane-api');
+    api.innerHTML='<div class="fg"><div class="fr"><label>名称</label><input id="a-name" type="text"></div><div class="fr"><label>URL</label><input id="a-url" type="text" placeholder="https://..."></div><div class="fr"><label>路径</label><input id="a-path" type="text"></div></div><div class="bg"><button class="btn b1" id="a-add">添加</button></div>';
+    document.getElementById('a-add').onclick=function(){
+      var a={name:document.getElementById('a-name').value.trim(),url:document.getElementById('a-url').value.trim(),path:document.getElementById('a-path').value.trim()};
+      if(!/^[A-Za-z0-9_]+$/.test(a.name)||!U.isUrl(a.url)||!U.isPath(a.path)){PA.toast('参数无效');return;}
+      PA.state.cfg.apis=PA.state.cfg.apis||[]; PA.state.cfg.apis.push(a); PA.save(); PA.toast('已添加');
+    };
+  }
+};
 
-        function onEnd() {
-            if (activePet && activePet.isDragging) {
-                activePet.isDragging = false;
-                if (activePet.state === "drag") activePet.state = "idle";
-                if (Math.abs(activePet.dragSpeedX) > 20) activePet.vx = activePet.dragSpeedX * 10;
-                if (Math.abs(activePet.dragSpeedY) > 20) activePet.vy = activePet.dragSpeedY * 10;
-                activePet = null;
-            }
-        }
+PA.rules = {
+  open:function(){document.getElementById('rules').classList.add('open');this.render();},
+  close:function(){document.getElementById('rules').classList.remove('open');},
+  render:function(){
+    var list=document.getElementById('rulesbody');
+    list.innerHTML='<button class="btn b1" id="r-new">新建规则</button><div id="r-list"></div>';
+    var l=document.getElementById('r-list');
+    (PA.state.cfg.rules||[]).forEach(function(r){
+      var d=document.createElement('div');
+      d.style.cssText='border:1px solid #444;border-radius:8px;padding:8px;margin:8px 0;';
+      d.innerHTML='<div>'+r.conds[0].type+'</div><button class="btn b3">删除</button>';
+      d.querySelector('button').onclick=function(){PA.state.cfg.rules=PA.state.cfg.rules.filter(function(x){return x!==r;});PA.save();PA.rules.render();};
+      l.appendChild(d);
+    });
+    document.getElementById('r-new').onclick=function(){
+      PA.state.cfg.rules.push({id:U.uuid(),enabled:true,conds:[{type:'click'}],acts:[{type:'emoji',value:'happy'}]});
+      PA.save(); PA.rules.render();
+    };
+  }
+};
 
-        // PC 鼠标交互
-        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-        window.addEventListener('mousedown', e => {
-            if (e.target.closest('#settings-panel') || e.target.closest('#control-dock')) return;
-            if (e.button === 0) onStart(e.clientX, e.clientY);
-        });
-        window.addEventListener('mouseup', onEnd);
+PA.init = function(){
+  PA.load();
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+  resize(); addEventListener('resize',resize);
+  PA.pets.init(PA.state.cfg.count);
+  addEventListener('mousemove',function(e){PA.pets.move(e.clientX,e.clientY);});
+  addEventListener('mousedown',function(e){if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#control-dock')))return;if(e.button===0)PA.pets.start(e.clientX,e.clientY);});
+  addEventListener('mouseup',function(){PA.pets.end();});
+  addEventListener('contextmenu',function(e){e.preventDefault();if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#control-dock')))return;PA.pets.right(e.clientX,e.clientY);});
+  addEventListener('touchstart',function(e){if(e.target.closest&&(e.target.closest('.panel')||e.target.closest('#control-dock')))return;var t=e.touches[0];if(PA.pets.start(t.clientX,t.clientY))e.preventDefault();},{passive:false});
+  addEventListener('touchmove',function(e){var t=e.touches[0];PA.pets.move(t.clientX,t.clientY);},{passive:false});
+  addEventListener('touchend',function(){PA.pets.end();});
+  document.getElementById('gear').onclick=function(){PA.ui.open();};
+  document.getElementById('pclose').onclick=function(){PA.ui.close();};
+  document.getElementById('rclose').onclick=function(){PA.rules.close();};
+  document.getElementById('feed').onclick=function(){PA.pets.feed();};
+  document.getElementById('lang').onclick=function(){PA.toast('语言切换已预留');};
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.onclick=function(){
+      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+      document.querySelectorAll('.pane').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+      var p=document.getElementById('pane-'+b.dataset.t);
+      if(p)p.classList.add('active');
+    };
+  });
+  var last=performance.now();
+  function loop(t){
+    var dt=Math.min(.05,(t-last)/1000); last=t;
+    PA.pets.update(dt,t);
+    PA.draw(ctx);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+};
 
-        // PC 右键摸头
-        window.addEventListener('contextmenu', e => {
-            e.preventDefault();
-            if (e.target.closest('#settings-panel') || e.target.closest('#control-dock')) return;
-            for(let i=window.pets.length-1; i>=0; i--) {
-                let p = window.pets[i];
-                if (Math.abs(e.clientX - p.x) < 120 && Math.abs(e.clientY - p.y) < 60) {
-                    p.state = "happy"; p.actionTimer = 0; p.vy = -500;
-                    saveData.affection += 10;
-                    for(let j=0; j<8; j++) spawnParticle(p.x, p.y, "heart");
-                    saveGame();
-                    return;
-                }
-            }
-        });
-
-        // 手机触屏拖拽
-        let touchStartX = 0, touchStartY = 0;
-        window.addEventListener('touchstart', e => {
-            if (e.target.closest('#settings-panel') || e.target.closest('#control-dock')) return;
-            const touch = e.touches[0];
-            touchStartX = touch.clientX; touchStartY = touch.clientY;
-            if (onStart(touch.clientX, touch.clientY)) e.preventDefault(); 
-        }, {passive: false});
-
-        window.addEventListener('touchmove', e => {
-            if (e.target.closest('#settings-panel') || e.target.closest('#control-dock')) return;
-            const touch = e.touches[0];
-            onMove(touch.clientX, touch.clientY);
-        }, {passive: false});
-        
-        window.addEventListener('touchend', () => onEnd());
-
-        let lastTime = performance.now();
-        let lastSaveTime = Date.now();
-
-        function update(time) {
-            let dt = (time - lastTime) / 1000;
-            if (dt > 0.05) dt = 0.05;
-            lastTime = time;
-
-            if (Date.now() - lastSaveTime > 10000) {
-                saveData.hunger = Math.max(0, saveData.hunger - 2);
-                saveGame();
-                lastSaveTime = Date.now();
-            }
-
-            const isMouseIdle = (time - lastMouseMoveTime) > 1500;
-            const mouseSpeed = Math.hypot(mouseX - prevMouseX, mouseY - prevMouseY);
-            prevMouseX = mouseX; prevMouseY = mouseY;
-
-            for (let i = 0; i < window.pets.length; i++) {
-                let p = window.pets[i];
-                p.currentFloor = window.innerHeight - 40;
-
-                for (let j = i + 1; j < window.pets.length; j++) {
-                    let p2 = window.pets[j];
-                    let distX = p.x - p2.x;
-                    if (Math.abs(distX) < 80 && Math.abs(p.y - p2.y) < 40) {
-                        p.vx += distX > 0 ? 100 : -100;
-                        p2.vx += distX > 0 ? -100 : 100;
-                        p.state = "shocked"; p2.state = "shocked";
-                    }
-                }
-
-                if (!p.isDragging) {
-                    p.vy += p.gravity * dt; p.y += p.vy * dt; p.x += p.vx * dt;
-                    p.vx *= 0.98; p.angvel *= 0.95; p.angle += p.angvel * dt;
-
-                    if (p.y > p.currentFloor) {
-                        p.y = p.currentFloor;
-                        if (Math.abs(p.vy) > 100) p.vy = -p.vy * 0.4; else p.vy = 0;
-                    }
-                    if (p.x < 60) { p.x = 60; p.vx = -p.vx * 0.8; p.angvel *= -0.5; }
-                    if (p.x > window.innerWidth - 60) { p.x = window.innerWidth - 60; p.vx = -p.vx * 0.8; p.angvel *= -0.5; }
-                    if (Math.abs(p.angvel) < 0.5 && p.angle !== 0) p.angle *= 0.9;
-                }
-
-                if (!p.isDragging) {
-                    p.actionTimer += dt; p.sleepTimer += dt;
-                    
-                    if (saveData.hunger < 30 && p.state === "idle") p.state = "hungry"; 
-
-                    if (p.state === "shocked" && p.actionTimer > 1.5) p.state = "idle";
-                    else if (p.state === "happy" && p.actionTimer > 1.5) p.state = "idle";
-                    else if (p.state === "love" && p.actionTimer > 3.0) p.state = "idle";
-                    else if (p.state === "hungry" && p.actionTimer > 5.0) p.state = "idle";
-                    else if (p.sleepTimer > 90) {
-                        p.state = "sleep";
-                        if (Math.hypot(mouseX - p.x, mouseY - p.y) < 150) { p.sleepTimer = 0; p.state = "shocked"; }
-                    } 
-                    else if (config.personality === "warm") {
-                        if (p.state === "walk") p.x += p.direction * p.walkSpeed * dt;
-                        if (p.actionTimer > 4) {
-                            p.actionTimer = 0;
-                            const r = Math.random();
-                            if (r < 0.35) p.state = "walk";
-                            else if (r < 0.45) { p.state = "happy"; p.vy = -200; }
-                            else p.state = "idle";
-                            p.direction = Math.random() < 0.5 ? 1 : -1;
-                        }
-                    } 
-                    else if (config.personality === "clingy") {
-                        if (!isMouseIdle && Math.abs(mouseX - p.x) > 150) {
-                            p.state = "walk"; p.direction = mouseX > p.x ? 1 : -1;
-                            p.x += p.direction * (p.walkSpeed * 1.5) * dt;
-                        } else { p.state = "idle"; }
-                    } else if (p.state !== "hungry") { p.state = "idle"; }
-                }
-
-                if (!p.isDragging && p.state !== "sleep") {
-                    const dx = mouseX - p.x, dy = mouseY - p.y;
-                    if (Math.abs(dx) >= Math.abs(dy)) p.gaze = dx > 0 ? "right" : "left";
-                    else p.gaze = dy > 0 ? "down" : "up";
-                }
-            }
-
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; p.life -= dt * 1.5;
-                if (p.life <= 0) particles.splice(i, 1);
-            }
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            if (config.bg) {
-                stars.forEach(s => {
-                    s.x += s.speed * 10 * dt;
-                    if(s.x > window.innerWidth) s.x = 0;
-                    ctx.fillStyle = `rgba(255,255,255,${s.size * 0.15})`;
-                    ctx.beginPath();
-                    ctx.arc(s.x - bgOffset.x, s.y - bgOffset.y, s.size, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-            }
-
-            window.pets.forEach(p => {
-                p.breathTime += dt;
-                let breathOffset = Math.sin(p.breathTime * 3) * 2;
-                let breathScale = 1 + Math.sin(p.breathTime * 3) * 0.015;
-
-                let rawText = EMOJI_SET[config.species][p.state] || EMOJI_SET[config.species].idle;
-                let finalText = rawText.replace(/\{eye\}/g, EYES[p.gaze]);
-                if (p.state === "sleep") finalText = finalText.replace(/\{eye\}/g, "-");
-
-                ctx.save();
-                ctx.translate(p.x, p.y + breathOffset);
-                ctx.rotate(p.angle);
-                ctx.scale(breathScale, breathScale);
-                
-                ctx.font = `bold ${config.size}px "Microsoft YaHei", sans-serif`;
-                ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 6;
-                ctx.strokeStyle = config.outline; ctx.strokeText(finalText, 0, 0);
-                ctx.fillStyle = config.color; ctx.fillText(finalText, 0, 0);
-                ctx.restore();
-            });
-
-            particles.forEach(p => {
-                ctx.globalAlpha = p.life; ctx.fillStyle = p.color; ctx.beginPath();
-                if (p.type === "heart") { ctx.font = `${p.size * 4}px Arial`; ctx.fillText("♥", p.x, p.y); }
-                else if (p.type === "food") { ctx.font = `${p.size * 4}px Arial`; ctx.fillText("🥩", p.x, p.y); }
-                else { ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); }
-            });
-            ctx.globalAlpha = 1.0;
-
-            requestAnimationFrame(update);
-        }
-
-        const panel = document.getElementById('settings-panel');
-        const hexColor = document.getElementById('hex-color');
-        const hexOutline = document.getElementById('hex-outline');
-        const inpShare = document.getElementById('inp-share');
-        const PRESET_COLORS = ["#2b2b2b", "#ffffff", "#7f8c8d", "#bdc3c7", "#000000", "#e74c3c", "#e67e22", "#f1c40f", "#2ecc71", "#1abc9c", "#3498db", "#9b59b6", "#34495e", "#fd79a8", "#e84393", "#ff9ff3", "#f368e0", "#ff9f43", "#feca57", "#00d2d3", "#ff6b6b", "#48dbfb", "#1dd1a1", "#c8d6e5"];
-        
-        let tempColor = config.color, tempOutline = config.outline;
-
-        function buildGrid(containerId, inputElem, isOutline) {
-            const grid = document.getElementById(containerId); grid.innerHTML = '';
-            PRESET_COLORS.forEach(c => {
-                const div = document.createElement('div');
-                div.className = 'color-btn'; div.style.backgroundColor = c; div.dataset.color = c;
-                div.onclick = () => {
-                    grid.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
-                    div.classList.add('active'); inputElem.value = c;
-                    if (isOutline) tempOutline = c; else tempColor = c;
-                };
-                grid.appendChild(div);
-            });
-        }
-        buildGrid('grid-color', hexColor, false);
-        buildGrid('grid-outline', hexOutline, true);
-
-        function validateHex(input, isOutline) {
-            let val = input.value.trim(); if (val && !val.startsWith('#')) val = '#' + val;
-            if (/^#[0-9A-F]{6}$/i.test(val)) {
-                if (isOutline) tempOutline = val; else tempColor = val;
-                const grid = document.getElementById(isOutline ? 'grid-outline' : 'grid-color');
-                grid.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
-            }
-            input.value = val;
-        }
-        hexColor.addEventListener('change', () => validateHex(hexColor, false));
-        hexOutline.addEventListener('change', () => validateHex(hexOutline, true));
-
-        function syncActiveColor(gridId, color) {
-            const grid = document.getElementById(gridId);
-            grid.querySelectorAll('.color-btn').forEach(b => {
-                if (b.dataset.color === color) b.classList.add('active');
-                else b.classList.remove('active');
-            });
-        }
-
-        window.showSettings = function() {
-            document.getElementById('sel-species').value = config.species;
-            document.getElementById('sel-persona').value = config.personality;
-            document.getElementById('sel-particles').value = config.particles.toString();
-            document.getElementById('sel-bg').value = config.bg.toString();
-            document.getElementById('sel-count').value = config.count;
-            document.getElementById('inp-size').value = config.size;
-            tempColor = config.color; tempOutline = config.outline;
-            hexColor.value = config.color; hexOutline.value = config.outline;
-            syncActiveColor('grid-color', config.color); syncActiveColor('grid-outline', config.outline);
-            inpShare.value = btoa(encodeURIComponent(JSON.stringify(config)));
-            panel.style.display = 'block'; window.isSettingsOpen = true; 
-        }
-
-        window.hideSettings = function() {
-            panel.style.display = 'none'; 
-            window.isSettingsOpen = false;
-        }
-
-        window.feedPet = function() {
-            if (saveData.hunger >= 100) return;
-            saveData.hunger = Math.min(100, saveData.hunger + 30);
-            saveData.coins += 1;
-            window.pets.forEach(p => {
-                p.state = "happy"; p.actionTimer = 0;
-                for(let j=0; j<10; j++) spawnParticle(p.x, p.y - 50, "food");
-            });
-            saveGame();
-        }
-
-        window.toggleLang = function() {
-            currentLang = currentLang === 'zh' ? 'en' : 'zh';
-            const dict = I18N[currentLang];
-            const safeSet = (id, text) => { let el = document.getElementById(id); if(el) el.innerText = text; };
-            
-            safeSet('i18n-title', dict.title);
-            safeSet('i18n-species-label', dict.species);
-            safeSet('i18n-cat', dict.cat);
-            safeSet('i18n-dog', dict.dog);
-            safeSet('i18n-fox', dict.fox);
-            safeSet('i18n-persona-label', dict.persona);
-            safeSet('i18n-warm', dict.warm);
-            safeSet('i18n-quiet', dict.quiet);
-            safeSet('i18n-clingy', dict.clingy);
-            safeSet('i18n-size-label', dict.size);
-            safeSet('i18n-particles-label', dict.particles);
-            safeSet('i18n-bg-label', dict.bg);
-            safeSet('i18n-bg-on', dict.on);
-            safeSet('i18n-bg-off', dict.off);
-            safeSet('i18n-on', dict.on);
-            safeSet('i18n-off', dict.off);
-            safeSet('i18n-pet-count-label', dict.petCount);
-            safeSet('i18n-share-label', dict.share);
-            safeSet('i18n-text-color', dict.textColor);
-            safeSet('i18n-outline-color', dict.outlineColor);
-            safeSet('btn-cancel', dict.cancel);
-            safeSet('btn-save', dict.save);
-            safeSet('lang-btn', dict.btnLang);
-        }
-
-        inpShare.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                try {
-                    let data = JSON.parse(decodeURIComponent(atob(inpShare.value)));
-                    if(data.species) {
-                        config = Object.assign(config, data);
-                        document.getElementById('sel-species').value = config.species;
-                        document.getElementById('sel-persona').value = config.personality;
-                        document.getElementById('sel-count').value = config.count;
-                        document.getElementById('sel-bg').value = config.bg.toString();
-                        document.getElementById('inp-size').value = config.size;
-                        hexColor.value = config.color; hexOutline.value = config.outline;
-                        syncActiveColor('grid-color', config.color); syncActiveColor('grid-outline', config.outline);
-                        initPets();
-                        alert("配置导入成功！");
-                    }
-                } catch(err) { alert("无效的导入代码！"); }
-            }
-        });
-
-        document.getElementById('gear-btn').onclick = window.showSettings;
-        document.getElementById('food-btn').onclick = window.feedPet;
-        document.getElementById('lang-btn').onclick = window.toggleLang;
-        
-        document.getElementById('btn-cancel').onclick = () => { window.hideSettings(); };
-        document.getElementById('btn-save').onclick = () => {
-            let oldCount = config.count;
-            config.species = document.getElementById('sel-species').value;
-            config.personality = document.getElementById('sel-persona').value;
-            config.particles = document.getElementById('sel-particles').value === 'true';
-            config.bg = document.getElementById('sel-bg').value === 'true';
-            config.count = parseInt(document.getElementById('sel-count').value);
-            
-            let cVal = hexColor.value.trim();
-            if (/^#[0-9A-F]{6}$/i.test(cVal)) config.color = cVal; else config.color = tempColor;
-            let oVal = hexOutline.value.trim();
-            if (/^#[0-9A-F]{6}$/i.test(oVal)) config.outline = oVal; else config.outline = tempOutline;
-
-            config.size = parseInt(document.getElementById('inp-size').value);
-            if (oldCount !== config.count) initPets();
-            saveGame();
-            window.hideSettings();
-        };
-
-        window.toggleLang();
-        window.toggleLang();
-        requestAnimationFrame(update);
-    </script>
+window.addEventListener('DOMContentLoaded',PA.init);
+})();
+</script>
 </body>
 </html>

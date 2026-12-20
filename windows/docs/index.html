@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Emoji Pet</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="desktop-app">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="control-dock">
+        <div class="dock-btn" id="food-btn" title="Feed">🍖</div>
+        <div class="dock-btn" id="lang-btn" title="Language">EN</div>
+        <div class="dock-btn" id="gear-btn" title="Settings">⚙️</div>
+    </div>
+
+    <div id="settings-panel">
+        <div class="panel-header">
+            <h3 id="i18n-title">桌宠控制中心</h3>
+            <button class="panel-close" id="btn-panel-close">✕</button>
+        </div>
+        <div class="panel-tabs">
+            <button class="tab-btn active" data-tab="appearance" id="tab-appearance">外观</button>
+            <button class="tab-btn" data-tab="bubbles" id="tab-bubbles">气泡与天气</button>
+            <button class="tab-btn" data-tab="backup" id="tab-backup">配置与备份</button>
+            <button class="tab-btn" data-tab="advanced" id="tab-advanced">高级</button>
+        </div>
+        <div class="panel-body">
+            <div class="tab-pane active" id="pane-appearance"></div>
+            <div class="tab-pane" id="pane-bubbles"></div>
+            <div class="tab-pane" id="pane-backup"></div>
+            <div class="tab-pane" id="pane-advanced"></div>
+        </div>
+    </div>
+
+    <div id="rules-window" class="floating-window">
+        <div class="floating-header">
+            <span id="i18n-rules-window-title">行为积木</span>
+            <button class="panel-close" id="btn-rules-window-close">✕</button>
+        </div>
+        <div class="rules-layout">
+            <div class="rules-sidebar" id="rules-sidebar">
+                <div class="rules-side-title">模块</div>
+                <div class="rules-side-list" id="rules-side-list"></div>
+                <button class="btn btn-primary" id="btn-rule-new">+ 新建规则</button>
+                <button class="btn btn-secondary" id="btn-rule-reset">重置默认</button>
+                <button class="btn btn-secondary" id="btn-rule-export">导出</button>
+                <button class="btn btn-secondary" id="btn-rule-import">导入</button>
+            </div>
+            <div class="rules-editor" id="rules-window-body"></div>
+        </div>
+    </div>
+
+    <div id="footer-text">
+        作者: rivers晟 | 辅助制作: DeepSeek<br>
+        This is free and unencumbered software released into the public domain. <a href="https://unlicense.org" target="_blank">Unlicense</a>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/emojis.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/bridge.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/bubbles.js"></script>
+    <script src="js/pets.js"></script>
+    <script src="js/rules.js"></script>
+    <script src="js/ui-settings.js"></script>
+    <script src="js/ui-rules.js"></script>
+    <script src="js/ui-backup.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
